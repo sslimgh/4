@@ -4,7 +4,7 @@
 /* ===== app connect block (GitHub app) =====
    GAME_API: Apps Script web app address (deploy > manage deployments). Change only this line if the address changes. */
 var GAME_API = 'https://script.google.com/macros/s/AKfycbzqoouTfjwKWxpLjmvbFm7Tkk10Vyw0rGIzImp2MVfq1WyvL68fUg2QJCKVyIZC1_Jdew/exec';
-var APP_BUILD = '17';
+var APP_BUILD = '19';
 /* google.script.run stand-in: every call goes to Code.gs doPost as JSON, without Google sign-in cookies */
 (function(){
   function call(fn, args, ok, bad, tries){
@@ -592,9 +592,9 @@ function showShop(){TB_STEP=false;ACTIVE=++RUNID;Snd.stop();topBar('\ud83d\udecd
     if(SHOPTAB==='char'){CHARS.forEach(c=>{const own=S.chars.includes(c.id),on=S.ch===c.id,canBuy=!c.card||hasCard(c.card);
         const b=el('button',{class:'shopi'+(on?' on':'')+(!own&&!canBuy?' lockc':'')},avatar(74,c.id,{}),el('div',{style:'font-weight:800'},c.n),el('div',{style:'font-size:14px;color:'+(own?'#2e9a49':'#b36b00')},own?(on?'\uc120\ud0dd\ub428':'\uac00\uc9c0\uace0 \uc788\uc74c'):canBuy?'\ud83e\ude99 '+c.p:'\ud83c\udfb4 \uce74\ub4dc \ud544\uc694'));
         b.onclick=()=>{if(own){S.ch=c.id;save();SFX.click();draw();return}if(!canBuy){SFX.no();toast(`${c.n} \uce74\ub4dc\ub97c \uba3c\uc800 \ubaa8\uc544\uc57c \uc0b4 \uc218 \uc788\uc5b4\uc694 \ud83c\udfb4`);return}buy('\ud83d\ude42',c.n,c.p,()=>{S.chars.push(c.id);S.ch=c.id})};g.append(b)})}
-    else if(SHOPTAB==='box'){const p=120;g.append(el('div',{style:'grid-column:1/-1;text-align:center;padding:10px'},el('div',{style:'font-size:90px'},'\ud83c\udf81'),el('div',{style:'font-size:20px;font-weight:800;margin:6px'},'\ud589\uc6b4 \ubf51\uae30 \u00b7 \ud83e\ude99 '+p),el('div',{style:'font-size:16px;color:#6b7a90;margin-bottom:10px'},'\uc544\uc9c1 \uc5c6\ub294 \uc544\uc774\ud15c \ud558\ub098\uac00 \ub098\uc640\uc694! (\ubaa8\ub450 \uc788\uc73c\uba74 \ucf54\uc778\uc744 \ub3cc\ub824\ubc1b\uc544\uc694)'),
-        el('button',{class:'big orange',onclick:async()=>{if(S.coin<p){SFX.no();toast(`\ucf54\uc778\uc774 ${p-S.coin}\uac1c \ubaa8\uc790\ub77c\uc694`);return}S.coin-=p;const left=SHOP.filter(x=>!S.items.includes(x[0]));let msg;
-          if(left.length){const x=left[Math.floor(Math.random()*left.length)];S.items.push(x[0]);msg=`<div style="font-size:80px">${x[2]}</div><h2>${x[3]} \ub2f9\ucca8!</h2><p>\uc6d0\ub798 \uac12 \ud83e\ude99${x[4]}\uc9dc\ub9ac\uc608\uc694!</p>`}else{S.coin+=p+30;msg='<div style="font-size:70px">\ud83e\ude99</div><h2>\ubaa8\ub4e0 \uc544\uc774\ud15c\uc744 \uac00\uc84c\uc5b4\uc694!</h2><p>\ucf54\uc778 \ud83e\ude99150\uc744 \ub3cc\ub824\ubc1b\uc558\uc5b4\uc694.</p>'}
+    else if(SHOPTAB==='box'&&CFG.gachaOn===false){g.append(el('div',{style:'grid-column:1/-1;text-align:center;padding:24px;font-size:19px;font-weight:800'},'\ud83d\udd12 \uc120\uc0dd\ub2d8\uc774 \ubf51\uae30\ub97c \uc7a0\uc2dc \ub2eb\uc544 \ub450\uc5c8\uc5b4\uc694'))}else if(SHOPTAB==='box'){const p=CFG.gacha>0?CFG.gacha:120;g.append(el('div',{style:'grid-column:1/-1;text-align:center;padding:10px'},el('div',{style:'font-size:90px'},'\ud83c\udf81'),el('div',{style:'font-size:20px;font-weight:800;margin:6px'},'\ud589\uc6b4 \ubf51\uae30 \u00b7 \ud83e\ude99 '+p),el('div',{style:'font-size:16px;color:#6b7a90;margin-bottom:10px'},'\uc544\uc9c1 \uc5c6\ub294 \uc544\uc774\ud15c \ud558\ub098\uac00 \ub098\uc640\uc694! (\ubaa8\ub450 \uc788\uc73c\uba74 \ucf54\uc778\uc744 \ub3cc\ub824\ubc1b\uc544\uc694)'),
+        el('button',{class:'big orange',onclick:async()=>{if(S.coin<p){SFX.no();toast(`\ucf54\uc778\uc774 ${p-S.coin}\uac1c \ubaa8\uc790\ub77c\uc694`);return}const left=SHOP.filter(x=>!S.items.includes(x[0]));if(!left.length){SFX.no();toast('\ud83c\udf89 \uc544\uc774\ud15c\uc744 \ub2e4 \ubaa8\uc558\uc5b4\uc694! \ubf51\uae30\ub294 \uc548 \ud574\ub3c4 \ub3fc\uc694',2500);return}S.coin-=p;let msg;
+          if(left.length){const x=left[Math.floor(Math.random()*left.length)];S.items.push(x[0]);msg=`<div style="font-size:80px">${x[2]}</div><h2>${x[3]} \ub2f9\ucca8!</h2><p>\uc6d0\ub798 \uac12 \ud83e\ude99${x[4]}\uc9dc\ub9ac\uc608\uc694!</p>`}else{S.coin+=p;msg=`<div style="font-size:70px">\ud83e\ude99</div><h2>\ubaa8\ub4e0 \uc544\uc774\ud15c\uc744 \uac00\uc84c\uc5b4\uc694!</h2><p>\ub0b8 \ucf54\uc778 \ud83e\ude99${p}\uc744 \uadf8\ub300\ub85c \ub3cc\ub824\ubc1b\uc558\uc5b4\uc694.</p>`}
           save();SFX.pop();await sleep(200);SFX.win();await modal(msg,[['\uc88b\uc544\uc694!','',1]]);draw()}},'\ud83c\udf81 \ubf51\uae30!')))}
     else SHOP.concat(S.items.includes('gold')?[['gold','hat','\ud83d\udc51','\ud669\uae08 \uc655\uad00',0]]:[],S.items.includes('flag')?[['flag','fx','\ud83d\udea9','\uc6b0\ub9ac \ubc18 \uae43\ubc1c',0]]:[]).concat((window.EXITEMS||[]).filter(x=>S.items.includes(x[0]))).filter(x=>x[1]===SHOPTAB).forEach(([id,slot,e,n,p])=>{const own=S.items.includes(id),on=S.eq[slot]===id;
       const pv={...S.eq,[slot]:id};const b=el('button',{class:'shopi'+(on?' on':'')},avatar(74,S.ch,pv),el('div',{style:'font-weight:800'},n),el('div',{style:'font-size:14px;color:'+(own?'#2e9a49':'#b36b00')},own?(on?'\ucc29\uc6a9 \uc911':'\uac00\uc9c0\uace0 \uc788\uc74c'):'\ud83e\ude99 '+p));
@@ -5080,9 +5080,9 @@ window.__UNITS={
  * - \uc624\ub298\u00b7\uc774\ubc88 \uc8fc \uae30\ub85d\uc740 \uac19\uc740 \ub0a0\u00b7\uac19\uc740 \uc8fc\uba74 \ud070 \ucabd, \ub2e4\ub974\uba74 \ub354 \ucd5c\uadfc \uac83
  * - \ub098\uba38\uc9c0(\uc124\uc815, \ub3d9\ubb3c \uce5c\uad6c \ubc30\uace0\ud514 \ub4f1)\ub294 \ub354 \ub098\uc911\uc5d0 \uc800\uc7a5\ub41c \ucabd */
 var MOMO_MERGE = (function () {
-  var UNION = { stk: 1, items: 1, unl: 1, puz: 1, perfect: 1, chars: 1 };
+  var UNION = { items: 1, unl: 1, puz: 1, chars: 1 };
   var MAXOBJ = { stars: 1, secOf: 1, mgBest: 1, cards: 1, ach: 1, sp: 1, wp: 1, heard: 1, petK: 1, hist: 1, qs: 1, bch: 1, vac: 1, bs: 1, ex: 1, gIn: 1 };
-  var MAXNUM = { listen: 1, rec: 1, sec: 1, visits: 1, days: 1, taBest: 1, towerBest: 1, best: 1, xlv: 1, xpx: 1, lv: 1, bossWins: 1, open: 1, story: 1, cg: 1, classGift: 1, tdCnt: 1 };
+  var MAXNUM = { listen: 1, rec: 1, sec: 1, visits: 1, days: 1, taBest: 1, towerBest: 1, best: 1, xlv: 1, xpx: 1, lv: 1, bossWins: 1, story: 1, cg: 1, classGift: 1, tdCnt: 1 };
   var PERIOD = { D: 1, W: 1, BW: 1, TD: 1, pdy: 1, gst: 1, bxd: 1 };
   var LONGER = { log: 1, logw: 1 };
   var LGK = ['coin', 'bx.c', 'bx.s', 'bx.r'];
@@ -5111,9 +5111,13 @@ var MOMO_MERGE = (function () {
     LGK.forEach(function (k) { var v = getP(s, k); if (!num(v)) return; var L = s.lg[k]; if (!isO(L) || !num(L.e) || !num(L.s) || !num(L.p)) { s.lg[k] = { e: v, s: 0, p: v }; return; } var d = v - L.p; if (d > 0) L.e += d; else if (d < 0) L.s -= d; L.p = v; });
     return s;
   }
+  /* \ub2e8\uc6d0(\ub808\uc2a8)\ub9c8\ub2e4 \ub530\ub85c: \uc5f4\ub9b0 \uc7a5\uc18c \uc218\u00b7\uc2a4\ud2f0\ucee4\u00b7\uc644\ubcbd\ud55c \uc7a5\uc18c\ub294 \uadf8 \ub2e8\uc6d0 \uac83\ub07c\ub9ac\ub9cc \ud569\uccd0\uc694 (\ub2e4\ub978 \ub2e8\uc6d0 \uc22b\uc790\uac00 \uc11e\uc774\uba74 \uc548 \ud55c \uc7a5\uc18c\uac00 \ud480\ub824\uc694) */
+  var LSF = ['open', 'last', 'at', 'stk', 'perfect'];
+  function norm(s) { var n = s.les || 11; s['ls' + n] = { open: s.open || 1, last: s.last || null, at: s.at == null ? 0 : s.at, stk: Array.isArray(s.stk) ? s.stk : [], perfect: Array.isArray(s.perfect) ? s.perfect : [] }; }
+  function lsMerge(x, y, yN) { var N = yN ? y : x; return { open: num(N.open) ? N.open : 1, last: cp(N.last == null ? null : N.last), at: N.at == null ? 0 : N.at, stk: union(Array.isArray(x.stk) ? x.stk : [], Array.isArray(y.stk) ? y.stk : []), perfect: union(Array.isArray(x.perfect) ? x.perfect : [], Array.isArray(y.perfect) ? y.perfect : []) }; }
   function merge(a, b) {
     if (!isO(a) || a.reset) return cp(b); if (!isO(b) || b.reset) return cp(a);
-    a = tick(cp(a)); b = tick(cp(b));
+    a = tick(cp(a)); b = tick(cp(b)); norm(a); norm(b);
     var bN = (b.ts || 0) >= (a.ts || 0), N = bN ? b : a, O = bN ? a : b, m = {}, k;
     for (k in O) m[k] = cp(O[k]); for (k in N) m[k] = cp(N[k]);
     for (k in m) {
@@ -5121,11 +5125,13 @@ var MOMO_MERGE = (function () {
       var x = a[k], y = b[k]; if (x === undefined || y === undefined) continue;
       if (UNION[k] && Array.isArray(x) && Array.isArray(y)) m[k] = union(x, y);
       else if (MAXOBJ[k] && isO(x) && isO(y)) m[k] = maxDeep(x, y);
-      else if ((MAXNUM[k] || /^ls\d+$/.test(k)) && num(x) && num(y)) m[k] = Math.max(x, y);
+      else if (MAXNUM[k] && num(x) && num(y)) m[k] = Math.max(x, y);
       else if (PERIOD[k]) m[k] = period(x, y);
       else if (LONGER[k] && isO(x) && isO(y)) m[k] = longer(x, y);
       else if (k === 'pets' && isO(x) && isO(y)) m[k] = pets(x, y, bN);
+      else if (/^ls\d+$/.test(k) && isO(x) && isO(y)) m[k] = lsMerge(x, y, bN);
     }
+    var cur = m['ls' + (m.les || 11)]; if (isO(cur)) LSF.forEach(function (f) { m[f] = cp(cur[f]); });
     var la = a.lg || {}, lb = b.lg || {}; m.lg = {};
     LGK.forEach(function (key) {
       var A = la[key], B = lb[key]; if (!A && !B) return;
@@ -6791,7 +6797,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.11.26-5';window.APPV=APPV;
+const APPV='2026.12.02-2';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7278,7 +7284,7 @@ window.isGuest=()=>/^\uc190\ub2d8/.test(String(S.name||''));
 const _sync=sync;sync=function(ev){if(window.isGuest())return;return _sync(ev)};
 async function teacherEnter(name,pin){const nm='0\ubc88 '+name.replace(/\s+/g,'');if(!GAS){window.PW='';login(nm);return}
   const r=await call('teacherCheck',pin);if(!r||!r.ok){SFX.no();toast('\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc544\uc694');return}TPIN=pin;try{sessionStorage.setItem('momo_tname',name)}catch(e){}window.PW='';login(nm)}
-window.APPN='17';
+window.APPN='19';
 window.VERTXT=()=>'v'+(window.APPV||'')+(/^\d+$/.test(APPN)?' \u00b7 \uc571 '+APPN:'');
 document.head.append(el('style',{},'.verpill{position:fixed;top:6px;right:8px;z-index:30;font-size:12px;font-weight:800;color:#fff;background:#0005;border-radius:12px;padding:3px 9px;pointer-events:none;letter-spacing:.2px}.gpanel .gver{font-size:12px;color:#8592a6;text-align:center;margin-top:6px}'));
 showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.querySelectorAll('.overlay,.gpanel,.moresheet,.moreov,.utip,.giftbal,.goldmomo,.toast,.inbsheet').forEach(x=>x.remove());$('#top').style.display='none';const m=$('#main');m.innerHTML='';
@@ -8060,7 +8066,7 @@ function vacRun(){BACK=[showVacCal,'\ubc29\ud559 \ubcf5\uc2b5'];TB_STEP=false;AC
     else{const g=el('div',{class:'opts',style:`grid-template-columns:repeat(${PORT?2:3},1fr);width:100%;flex:none`});q.append(g);opts.forEach(o=>{const b=el('button',{class:'opt'},el('img',{src:I(o.img),style:'height:'+(PORT?'15vh':'min(18vh,110px)')+';object-fit:contain'}));b.onclick=e=>{if(lock)return;o===x?right(b,e):wrong(b)};g.append(b)})}
     setTimeout(()=>{if(ACTIVE===my)play()},350)};
   const end=async()=>{if(ACTIVE!==my)return;const V=stamps(),k=today(),iv=inVac(),first=iv&&V[k]==null;let c=0;
-    if(first){c=10+(ok>=10?5:0);S.coin+=c;if(window.addXP)addXP(20)}
+    if(first){const cf=CF();c=(cf.vacCoin>=0?cf.vacCoin:10)+(ok>=10?(cf.vacBonus>=0?cf.vacBonus:5):0);S.coin+=c;if(window.addXP)addXP(20)}
     if(iv)V[k]=Math.max(V[k]||0,ok);save();sync();if(window.LOGD)LOGD('game',`\u26c4 \ubc29\ud559 \ubcf5\uc2b5 ${ok}/10${first?' (\ub3c4\uc7a5!)':''}`);SFX.win();if(ok>=10&&typeof confettiE==='function')confettiE(25);
     await modal(`<div style="font-size:64px">${ok>=10?'\ud83c\udf1f':'\u26c4'}</div><h2>${ok} / 10 \ud55c \ubc88\uc5d0 \ub9de\ud614\uc5b4\uc694!</h2><p style="font-size:18px">${first?`\uc624\ub298\uc758 \ub3c4\uc7a5\uc744 \ucc0d\uc5c8\uc5b4\uc694!<br>\ud83e\ude99 +${c} \u00b7 \uacbd\ud5d8\uce58 +20`:iv?'\uc624\ub298 \ub3c4\uc7a5\uc740 \uc774\ubbf8 \ubc1b\uc558\uc5b4\uc694. \ubcf5\uc2b5\uc740 \uc5b8\uc81c\ub098 \uc88b\uc544\uc694!':`\uc5f0\uc2b5\ud588\uc5b4\uc694! \ub3c4\uc7a5\uc740 \ubc29\ud559(${kd(VF())}~${kd(VT())})\uc5d0 \ucc0d\uc744 \uc218 \uc788\uc5b4\uc694.`}</p>`,[['\ub2ec\ub825 \ubcf4\uae30','',1]]);if(ACTIVE===my)showVacCal()};
   ask()}
@@ -8069,13 +8075,44 @@ const _spV=showPlay;showPlay=function(){_spV();const g=document.querySelector('.
   g.prepend(el('button',{class:'playi new',onclick:()=>{SFX.click();showVacCal()}},el('div',{style:'font-size:64px'},'\u26c4'),el('div',{style:'font-size:24px;font-weight:900'},'\uaca8\uc6b8\ubc29\ud559 \ubcf5\uc2b5'),el('div',{style:'font-size:15px;color:#6b7a90'},'\ud558\ub8e8 10\ubb38\uc81c\ub85c 7~12\ub2e8\uc6d0\uc744 \ub2e4\uc2dc \ub9cc\ub098\uc694.'),el('div',{class:'chip',style:'margin-top:6px'},dn?'\u2705 \uc624\ub298 \ub3c4\uc7a5':'\ub3c4\uc7a5 '+n+'\uac1c')))};
 const _smV=showMap;showMap=function(first){_smV(first);if(!inVac()||!S.name||(typeof isT==='function'&&isT()))return;const strip=document.querySelector('.ustrip');if(!strip)return;const dn=!!stamps()[today()],cur=strip.querySelector('.utab.on')||strip.querySelector('.lcur');
   (cur?(x=>cur.before(x)):(x=>strip.prepend(x)))(el('button',{class:'utab today'+(dn?' done':''),onclick:()=>{SFX.click();showVacCal()}},el('div',{class:'uc'},el('b',{},dn?'\u2705 \ubc29\ud559':'\u26c4 \ubc29\ud559'),el('small',{},dn?'\ub3c4\uc7a5 \ubc1b\uc558\uc5b4\uc694':'10\ubb38\uc81c \ubcf5\uc2b5'))))};
+/* ---------- \ud83d\udd12 \ub2e8\uc6d0\ubcc4 \uc7a0\uae08 \ubc14\ub85c\uc7a1\uae30 ----------
+   \uc608\uc804\uc5d0\ub294 \ub450 \uae30\uae30\uc758 \uae30\ub85d\uc744 \ud569\uce60 \ub54c \ub2e4\ub978 \ub2e8\uc6d0\uc758 \u300c\uc5f4\ub9b0 \uc7a5\uc18c \uc218\u300d\uac00 \uc11e\uc5ec\uc11c, \uc548 \ud55c \uc7a5\uc18c\uac00 \ud480\ub9ac\ub294 \uc77c\uc774 \uc788\uc5c8\uc5b4\uc694.
+   \uc9c0\ub3c4\ub97c \uc5f4 \ub54c\ub9c8\ub2e4 \ud559\uc0dd\uc774 \uc2e4\uc81c\ub85c \ubc1b\uc740 \ubcc4\ub85c \ub2e8\uc6d0\ub9c8\ub2e4 \ub2e4\uc2dc \uacc4\uc0b0\ud574\uc694.
+   - \ubcc4\uc744 \ubc1b\uc740 \uc7a5\uc18c\uae4c\uc9c0\ub294 \uadf8\ub300\ub85c \uc5f4\ub824 \uc788\uace0, \ub9c8\uc9c0\ub9c9 \ud65c\ub3d9\uae4c\uc9c0 \ub05d\ub0b8 \uc7a5\uc18c\uc758 \ub2e4\uc74c \uc7a5\uc18c\uac00 \uc5f4\ub824\uc694
+   - \uc2a4\ud2f0\ucee4\u00b7\uc644\ubcbd\ud55c \uc7a5\uc18c \ubaa9\ub85d\uc5d0 \ub2e4\ub978 \ub2e8\uc6d0 \uac83\uc774 \uc11e\uc600\uc73c\uba74 \ube7c\uc694 */
+function fixLessons(){try{const U=window.UNITS_UI;if(!U||!S||!S.stars||typeof isTN==='function'&&isTN(S.name))return;let ch=0;
+  U.ORDER.forEach(n=>{const D=U.DATA(n);if(!D||!D.places)return;const P=U.PRE[n]||'',cur=n===(S.les||11);const L=cur?S:S['ls'+n];if(!L)return;
+    let ok=1;const fin=[],perf=[];
+    D.places.forEach((pl,i)=>{const st=pl.steps.map((_,j)=>S.stars[P+i+'-'+j]||0);if(st.some(x=>x>0))ok=Math.max(ok,i+1);if(st[st.length-1]>0){ok=Math.max(ok,i+2);fin.push(i)}if(st.every(x=>x>=3))perf.push(i)});
+    ok=Math.min(ok,D.places.length);const o=Math.min(L.open||1,D.places.length);
+    if(o!==ok){L.open=ok;ch=1}
+    if(Array.isArray(L.stk)){const f=L.stk.filter(i=>fin.includes(i));if(f.length!==L.stk.length){L.stk=f;ch=1}}
+    if(Array.isArray(L.perfect)){const f=L.perfect.filter(i=>perf.includes(i));if(f.length!==L.perfect.length){L.perfect=f;ch=1}}});
+  if(ch)save()}catch(e){}}
+const _smF=showMap;showMap=function(first){fixLessons();return _smF.apply(this,arguments)};
+
+/* ---------- \ud83d\udecd \uc0c1\uc810: \uc120\uc0dd\ub2d8\uc774 \ub2eb\uac70\ub098 \uc544\uc774\ud15c \uac12\uc744 \uc870\uc808\ud574\uc694 ---------- */
+const SP0={};
+const _shopS=showShop;showShop=function(){const cf=CF();
+  if(cf.shop===false&&S.name&&!(typeof isT==='function'&&isT())){SFX.no();toast('\ud83d\udd12 \uc120\uc0dd\ub2d8\uc774 \uc0c1\uc810\uc744 \uc7a0\uc2dc \ub2eb\uc544 \ub450\uc5c8\uc5b4\uc694',2500);return}
+  const pct=cf.shopPct>0?cf.shopPct:100;SHOP.forEach(x=>{if(!(x[0] in SP0))SP0[x[0]]=x[4];x[4]=Math.max(1,Math.round(SP0[x[0]]*pct/100))});
+  _shopS.apply(this,arguments)};
 /* ---------- \u2699 \uc124\uc815 \ud0ed: \ubc29\ud559 \u00b7 \ub2e8\uc6d0\ud3c9\uac00 (\ub2f4\uc784 \uc120\uc0dd\ub2d8\uc774 \uc5b8\uc81c\ub4e0 \uace0\uccd0\uc694) ---------- */
 const _dTS=drawT;drawT=function(s,my){_dTS(s,my);const box=s.querySelector('.card');if(!box||!TPIN||TTAB!=='set'||typeof TDATA==='undefined'||!TDATA||!TDATA.cfg)return;const c=TDATA.cfg;
   const save=async x=>{const r=await tCall('adminSet',TPIN,x);if(r&&r.ok){TDATA.cfg=r.cfg;CFG=r.cfg;SFX.win();toast('\uc800\uc7a5\ud588\uc5b4\uc694. \ud559\uc0dd \ud654\uba74\uc5d0\ub294 \ub2e4\uc2dc \ub4e4\uc5b4\uc624\uba74 \ubc14\ub00c\uc5b4\uc694',3000);drawT(s,my)}else toast('\uc800\uc7a5\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694. Code.gs\ub97c \uc0c8 \ubc84\uc804\uc73c\ub85c \ubc30\ud3ec\ud588\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694',3500)};
   const sec=el('div',{class:'achi',style:'display:block;border-color:#a5d8ff;background:#e7f5ff;margin-top:14px'},el('div',{style:'font-weight:900;font-size:18px;margin-bottom:2px'},'\ud83d\udd27 \uae30\ub2a5 \ucf1c\uace0 \ub044\uae30'),el('small',{style:'display:block;margin-bottom:8px'},'\uc6b0\ub9ac \ubc18\uc5d0\ub9cc \uc801\uc6a9\ub3fc\uc694. \uc5b8\uc81c\ub4e0 \ubc14\uafc0 \uc218 \uc788\uc5b4\uc694.'));
   const two=(label,key,on,a,b,help)=>[el('div',{class:'trow'},el('div',{class:'tl'},label),el('button',{class:'tab'+(on?' on':''),style:'font-size:16px',onclick:()=>save({[key]:true})},a),el('button',{class:'tab'+(!on?' on':''),style:'font-size:16px',onclick:()=>save({[key]:false})},b)),el('small',{style:'display:block;margin:2px 0 8px'},help)];
   sec.append(...two('\ud559\uc0dd \ube44\ubc00\ubc88\ud638','pwReq',!!c.pwReq,'\ud544\uc218','\uc120\ud0dd','\u300c\ud544\uc218\u300d\uba74 \ube44\ubc00\ubc88\ud638\uac00 \uc5c6\ub294 \ud559\uc0dd\uc740 \ucc98\uc74c \ub4e4\uc5b4\uc62c \ub54c \uaf2d \ub9cc\ub4e4\uc5b4\uc694. \u300c\uc120\ud0dd\u300d\uc774\uba74 \uc5c6\uc774\ub3c4 \ub4e4\uc5b4\uc640\uc694.'),
-    ...two('\uc54c\ud30c\ubcb3 \uccab\uac78\uc74c','abc',c.abc!==false,'\ucf1c\uae30','\ub044\uae30','\uae30\ucd08 \uc12c \ub9e8 \uc55e\uc758 \ud83c\udf31 \uc54c\ud30c\ubcb3 \uccab\uac78\uc74c \uae38\uc744 \ubcf4\uc774\uac70\ub098 \uc228\uaca8\uc694.'));
+    ...two('\uc54c\ud30c\ubcb3 \uccab\uac78\uc74c','abc',c.abc!==false,'\ucf1c\uae30','\ub044\uae30','\uae30\ucd08 \uc12c \ub9e8 \uc55e\uc758 \ud83c\udf31 \uc54c\ud30c\ubcb3 \uccab\uac78\uc74c \uae38\uc744 \ubcf4\uc774\uac70\ub098 \uc228\uaca8\uc694.'),
+    ...two('\uc0c1\uc810','shop',c.shop!==false,'\ucf1c\uae30','\ub044\uae30','\u300c\ub044\uae30\u300d\uba74 \ud559\uc0dd\uc774 \uc0c1\uc810\uc5d0 \ub4e4\uc5b4\uac08 \uc218 \uc5c6\uc5b4\uc694.'),
+    ...two('\ud589\uc6b4 \ubf51\uae30','gachaOn',c.gachaOn!==false,'\ucf1c\uae30','\ub044\uae30','\uc0c1\uc810\uc758 \ud83c\udf81 \ubf51\uae30\ub97c \uc5f4\uac70\ub098 \ub2eb\uc544\uc694. \uc544\uc774\ud15c\uc744 \ub2e4 \ubaa8\uc740 \ud559\uc0dd\uc740 \ubf51\uc744 \uc218 \uc5c6\uc5b4\uc694(\ucf54\uc778\uc774 \ub098\uac00\uc9c0 \uc54a\uc544\uc694).'));
+  const numRow=(label,key,val,unit,help)=>{const i=el('input',{type:'number',value:val,style:'width:90px;font-size:17px;padding:6px;text-align:center'});
+    return [el('div',{class:'trow',style:'flex-wrap:wrap;gap:6px'},el('div',{class:'tl'},label),i,el('span',{},unit),el('button',{class:'tab on',style:'font-size:16px',onclick:()=>{const v=parseInt(i.value,10);if(isNaN(v)||v<0){toast('\uc22b\uc790\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694');return}save({[key]:v})}},'\uc800\uc7a5')),el('small',{style:'display:block;margin:2px 0 8px'},help)]};
+  sec.append(...numRow('\ubf51\uae30 \uac12','gacha',c.gacha||120,'\ucf54\uc778','\ud589\uc6b4 \ubf51\uae30 \ud55c \ubc88\uc5d0 \ub4dc\ub294 \ucf54\uc778\uc774\uc5d0\uc694.'),
+    ...numRow('\uc544\uc774\ud15c \uac12','shopPct',c.shopPct||100,'%','100\uc774\uba74 \uc6d0\ub798 \uac12, 150\uc774\uba74 1.5\ubc30, 50\uc774\uba74 \ubc18\uac12\uc774\uc5d0\uc694. \uc774\ubbf8 \uc0b0 \ubb3c\uac74\uc740 \uadf8\ub300\ub85c\uc608\uc694.'),
+    ...numRow('\ub2e8\uc6d0\ud3c9\uac00 \ubcf4\uc0c1','exCoin',c.exCoin!=null?c.exCoin:15,'\ucf54\uc778','\ub2e8\uc6d0\ud3c9\uac00\ub97c \ucc98\uc74c \ubcfc \ub54c \ud55c \ubc88\ub9cc \uc918\uc694.'),
+    ...numRow('\ubc29\ud559 \ubcf5\uc2b5 \ubcf4\uc0c1','vacCoin',c.vacCoin!=null?c.vacCoin:10,'\ucf54\uc778','\ubc29\ud559 \ubcf5\uc2b5\uc744 \ud558\ub8e8\uc5d0 \ucc98\uc74c \ub05d\ub0c8\uc744 \ub54c \uc918\uc694.'),
+    ...numRow('\ub2e4 \ub9de\ud798 \ubcf4\ub108\uc2a4','vacBonus',c.vacBonus!=null?c.vacBonus:5,'\ucf54\uc778','\ubc29\ud559 \ubcf5\uc2b5 10\ubb38\uc81c\ub97c \ubaa8\ub450 \ub9de\ud788\uba74 \ub354 \uc918\uc694.'));
   const f=el('input',{type:'date',value:c.vacFrom||'2027-01-06',style:'font-size:17px;padding:6px'}),t=el('input',{type:'date',value:c.vacTo||'2027-03-01',style:'font-size:17px;padding:6px'});
   sec.append(el('div',{class:'trow',style:'flex-wrap:wrap;gap:6px'},el('div',{class:'tl'},'\ubc29\ud559 \uae30\uac04'),f,el('span',{},'~'),t,el('button',{class:'tab on',style:'font-size:16px',onclick:()=>{if(!f.value||!t.value||f.value>t.value){toast('\ub0a0\uc9dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694');return}save({vacFrom:f.value,vacTo:t.value})}},'\uc800\uc7a5')),
     el('small',{style:'display:block;margin:2px 0 8px'},'\ubc29\ud559 \ubcf5\uc2b5 \ub3c4\uc7a5\uc744 \ucc0d\ub294 \uae30\uac04\uc774\uc5d0\uc694. \ub9c8\uc9c0\ub9c9 \ub0a0\uc740 \uac1c\ud559 \uc804\ub0a0\ub85c \ud574 \uc8fc\uc138\uc694.'),
@@ -8086,7 +8123,7 @@ const _dTS=drawT;drawT=function(s,my){_dTS(s,my);const box=s.querySelector('.car
     el('div',{class:'trow'},el('div',{class:'tl'},'\ub2e4\uc2dc \ubcf4\uae30'),el('button',{class:'tab'+(c.examRe!==false?' on':''),style:'font-size:16px',onclick:()=>save({examRe:true})},'\ud5c8\uc6a9'),el('button',{class:'tab'+(c.examRe===false?' on':''),style:'font-size:16px',onclick:()=>save({examRe:false})},'\ud55c \ubc88\ub9cc')),
     el('small',{style:'display:block;margin-top:2px'},'\ubcfc \ub54c\ub9c8\ub2e4 \uc810\uc218\uc640 \uac78\ub9b0 \uc2dc\uac04\uc774 \ubaa8\ub450 \uae30\ub85d\ub418\uace0, \ucd5c\uace0 \uc810\uc218\ub294 \ub530\ub85c \ub0a8\uc544\uc694.'));
   box.prepend(sec)};
-Object.assign(window.G||{},{showVacCal,vacRun,showPlay,showMap});
+Object.assign(window.G||{},{showVacCal,vacRun,showPlay,showMap,showShop,fixLessons,shopIds:()=>SHOP.map(x=>x[0])});
 })();
 
 /* ===== \ud83d\udcdd \ub2e8\uc6d0\ud3c9\uac00 (7~12\ub2e8\uc6d0, 10\ubb38\ud56d, \ubcfc \ub54c\ub9c8\ub2e4 \uae30\ub85d \u00b7 \ucd5c\uace0 \uc810\uc218 \u00b7 \uac78\ub9b0 \uc2dc\uac04) ===== */
@@ -8217,7 +8254,7 @@ function runExam(n){const E=EX[n];const QUIT=()=>{BACK=[async()=>{const my0=ACTI
     if(i>0)w.append(el('div',{style:'text-align:center'},el('button',{class:'tbtn',style:'font-size:15px',onclick:()=>{i--;ans[i]=null;ask()}},'\u25c0 \uc55e \ubb38\uc81c')))};
   const finish=async()=>{const sec=Math.max(1,Math.round((Date.now()-t0)/1000));const ok=E.q.map((q,k)=>Array.isArray(q.a)?JSON.stringify(ans[k])===JSON.stringify(q.a):ans[k]===q.a-1);
     const sc=ok.filter(Boolean).length*10,r=exRec(n),first=!tries(n),prevBest=r.best||0;r.t=r.t||{};r.t[String(Date.now())]=`${sc}|${sec}|${ok.map(x=>x?1:0).join('')}`;r.best=Math.max(prevBest,sc);
-    let c=0;if(first){c=15;S.coin+=c}
+    let c=0;if(first){c=cfg().exCoin>=0?cfg().exCoin:15;S.coin+=c}
     save();sync();if(window.LOGD)LOGD('game',`\ud83d\udcdd Lesson ${n} \ub2e8\uc6d0\ud3c9\uac00 ${sc}\uc810 (${mmss(sec)})`);SFX.win();if(sc===100&&typeof confettiE==='function')confettiE(30);
     showExamResult(n,ans,ok,sc,sec,{first,c,newBest:sc>prevBest&&!first})};
   ask()}
