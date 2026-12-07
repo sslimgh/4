@@ -4,7 +4,7 @@
 /* ===== app connect block (GitHub app) =====
    GAME_API: Apps Script web app address (deploy > manage deployments). Change only this line if the address changes. */
 var GAME_API = 'https://script.google.com/macros/s/AKfycbzqoouTfjwKWxpLjmvbFm7Tkk10Vyw0rGIzImp2MVfq1WyvL68fUg2QJCKVyIZC1_Jdew/exec';
-var APP_BUILD = '19';
+var APP_BUILD = '20';
 /* google.script.run stand-in: every call goes to Code.gs doPost as JSON, without Google sign-in cookies */
 (function(){
   function call(fn, args, ok, bad, tries){
@@ -1160,7 +1160,7 @@ function wordPick(){BACK=[showWords,'\ub2e8\uc5b4 \uc5f0\uc2b5'];TB_STEP=false;A
   const ask=()=>{if(ACTIVE!==my)return;const W=order[i];const s=stageNew();help(s,`\uc798 \ub4e3\uace0 \uc54c\ub9de\uc740 \uadf8\ub9bc\uc744 \uace8\ub77c\uc694. (${i+1}/${order.length})`);s.append(el('div',{class:'listen'},earBtn(()=>sayWord(W))));
     const g=el('div',{class:'opts',style:'grid-template-columns:repeat(4,1fr)'});s.append(g);let miss=false;
     shuffle([W,...shuffle(WORDS.filter(x=>x!==W)).slice(0,3)]).forEach(x=>{const b=el('button',{class:'opt'},el('img',{src:I(x.img)}));b.onclick=async e=>{if(b.dataset.ok)return;
-      if(x===W){b.dataset.ok=1;b.classList.add('ok');tone([[660,.12],[880,.2]]);fx('\u2b50',e.clientX,e.clientY);if(!miss){ok++;addCoin(2)}b.append(el('div',{class:'en',style:'font-size:18px'},W.w));await sleep(900);i++;i<order.length?ask():end()}
+      if(x===W){b.dataset.ok=1;b.classList.add('ok');tone([[660,.12],[880,.2]]);fx('\u2b50',e.clientX,e.clientY);if(!miss){ok++;addCoin(2)}S.wk=S.wk||{};S.wm=S.wm||{};if(!miss)S.wk[W.w]=Date.now();else S.wm[W.w]=Date.now();b.append(el('div',{class:'en',style:'font-size:18px'},W.w));await sleep(900);i++;i<order.length?ask():end()}
       else{miss=true;b.classList.add('no');tone([[220,.25,'square',.08]]);setTimeout(()=>b.classList.remove('no'),400)}};g.append(b)});setTimeout(()=>sayWord(W),400)};
   const end=async()=>{SFX.win();const v=await modal(`<div style="font-size:60px">\ud83d\udc42</div><h2>${order.length}\uac1c \uc911 ${ok}\uac1c\ub97c \ud55c \ubc88\uc5d0 \ub9de\ud614\uc5b4\uc694!</h2>`,[['\ub2e8\uc5b4 \uc5f0\uc2b5\uc73c\ub85c','gray',0],['\ud55c \ubc88 \ub354','',1]]);if(ACTIVE!==my)return;v?wordPick():showWords()};ask()}
 /* \uc4f0\uae30: \uae00\uc790 \uce74\ub4dc\ub97c \ub20c\ub7ec \ucc28\ub840\ub85c \ucc44\uc6cc\uc694. \u2328 \ud0a4\ubcf4\ub4dc\ub85c \uc368\ub3c4 \ub3fc\uc694. */
@@ -1178,7 +1178,7 @@ function wordWrite(trace){BACK=[showWords,'\ub2e8\uc5b4 \uc5f0\uc2b5'];TB_STEP=f
     kb.addEventListener('input',()=>{const v=kb.value;kb.value='';[...v].forEach(c=>{if(c===' ')return;const before=pos;put(c);if(pos>before){const t=[...tiles.children].find(x=>!x.disabled&&x.textContent.toLowerCase()===c.toLowerCase());if(t)t.disabled=true}})});
     const hb=el('button',{class:'big gray',onclick:()=>{if(pos>=T.length)return;hint++;const c=T[pos];const t=[...tiles.children].find(x=>!x.disabled&&x.textContent===c);put(c);if(t)t.disabled=true}},'\ud83d\udca1 \ud55c \uae00\uc790');
     side.append(line,tiles,kb,el('div',{class:'btnrow'},hb));
-    const fin=async()=>{const perfect=!miss&&!hint;SFX.win();line.classList.add('done');if(!trace&&perfect){S.wp[W.w]=(S.wp[W.w]||0)+1;good++;S.D.word=(S.D.word||0)+1}addCoin(perfect?(trace?2:5):1);save();await sayWord(W);await sleep(700);i++;i<list.length?ask():end()};
+    const fin=async()=>{const perfect=!miss&&!hint;S.wk=S.wk||{};S.wm=S.wm||{};if(perfect)S.wk[W.w]=Date.now();else S.wm[W.w]=Date.now();SFX.win();line.classList.add('done');if(!trace&&perfect){S.wp[W.w]=(S.wp[W.w]||0)+1;good++;S.D.word=(S.D.word||0)+1}addCoin(perfect?(trace?2:5):1);save();await sayWord(W);await sleep(700);i++;i<list.length?ask():end()};
     setTimeout(()=>sayWord(W),400)};
   const end=async()=>{const v=await modal(`<div style="font-size:60px">${trace?'\u270f\ufe0f':'\ud83d\udcdd'}</div><h2>${trace?'\ub530\ub77c \uc4f0\uae30 \ub05d!':`\ubc1b\uc544\uc4f0\uae30 ${list.length}\uac1c \uc911 ${good}\uac1c \ud1b5\uacfc!`}</h2><p style="font-size:18px">${trace?'\uc774\uc81c \ud83d\udcdd \ubc1b\uc544\uc4f0\uae30\uc5d0 \ub3c4\uc804\ud574 \ubd10\uc694!':'\ud2c0\ub9b0 \uae00\uc790 \uc5c6\uc774, \ud83d\udca1 \uc5c6\uc774 \uc4f0\uba74 \ud1b5\uacfc\uc608\uc694.'}</p>`,[['\ub2e8\uc5b4 \uc5f0\uc2b5\uc73c\ub85c','gray',0],['\ud55c \ubc88 \ub354','',1]]);if(ACTIVE!==my)return;v?wordWrite(trace):showWords()};ask()}
 
@@ -5081,7 +5081,7 @@ window.__UNITS={
  * - \ub098\uba38\uc9c0(\uc124\uc815, \ub3d9\ubb3c \uce5c\uad6c \ubc30\uace0\ud514 \ub4f1)\ub294 \ub354 \ub098\uc911\uc5d0 \uc800\uc7a5\ub41c \ucabd */
 var MOMO_MERGE = (function () {
   var UNION = { items: 1, unl: 1, puz: 1, chars: 1 };
-  var MAXOBJ = { stars: 1, secOf: 1, mgBest: 1, cards: 1, ach: 1, sp: 1, wp: 1, heard: 1, petK: 1, hist: 1, qs: 1, bch: 1, vac: 1, bs: 1, ex: 1, gIn: 1 };
+  var MAXOBJ = { stars: 1, secOf: 1, mgBest: 1, cards: 1, ach: 1, sp: 1, wp: 1, heard: 1, petK: 1, hist: 1, qs: 1, bch: 1, vac: 1, bs: 1, ex: 1, gIn: 1, wm: 1, wk: 1 };
   var MAXNUM = { listen: 1, rec: 1, sec: 1, visits: 1, days: 1, taBest: 1, towerBest: 1, best: 1, xlv: 1, xpx: 1, lv: 1, bossWins: 1, story: 1, cg: 1, classGift: 1, tdCnt: 1 };
   var PERIOD = { D: 1, W: 1, BW: 1, TD: 1, pdy: 1, gst: 1, bxd: 1 };
   var LONGER = { log: 1, logw: 1 };
@@ -6797,7 +6797,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.02-2';window.APPV=APPV;
+const APPV='2026.12.07';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7284,7 +7284,7 @@ window.isGuest=()=>/^\uc190\ub2d8/.test(String(S.name||''));
 const _sync=sync;sync=function(ev){if(window.isGuest())return;return _sync(ev)};
 async function teacherEnter(name,pin){const nm='0\ubc88 '+name.replace(/\s+/g,'');if(!GAS){window.PW='';login(nm);return}
   const r=await call('teacherCheck',pin);if(!r||!r.ok){SFX.no();toast('\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc544\uc694');return}TPIN=pin;try{sessionStorage.setItem('momo_tname',name)}catch(e){}window.PW='';login(nm)}
-window.APPN='19';
+window.APPN='20';
 window.VERTXT=()=>'v'+(window.APPV||'')+(/^\d+$/.test(APPN)?' \u00b7 \uc571 '+APPN:'');
 document.head.append(el('style',{},'.verpill{position:fixed;top:6px;right:8px;z-index:30;font-size:12px;font-weight:800;color:#fff;background:#0005;border-radius:12px;padding:3px 9px;pointer-events:none;letter-spacing:.2px}.gpanel .gver{font-size:12px;color:#8592a6;text-align:center;margin-top:6px}'));
 showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.querySelectorAll('.overlay,.gpanel,.moresheet,.moreov,.utip,.giftbal,.goldmomo,.toast,.inbsheet').forEach(x=>x.remove());$('#top').style.display='none';const m=$('#main');m.innerHTML='';
@@ -8091,6 +8091,27 @@ function fixLessons(){try{const U=window.UNITS_UI;if(!U||!S||!S.stars||typeof is
   if(ch)save()}catch(e){}}
 const _smF=showMap;showMap=function(first){fixLessons();return _smF.apply(this,arguments)};
 
+/* ---------- \ud83d\udd24 \ub2e8\uc5b4 \uc5f0\uc2b5: \ub2e8\uc6d0 \uace0\ub974\uae30 \u00b7 \ud2c0\ub9b0 \ub2e8\uc5b4\ub9cc (\uc120\uc0dd\ub2d8\uc774 \u2699 \uc124\uc815\uc5d0\uc11c \ucf1c\uace0 \uaebc\uc694) ---------- */
+let WSEL=null;const WLAB=n=>n>=7?n+'\ub2e8\uc6d0':'Special '+n;
+const wordsOf=n=>{const U=window.UNITS_UI;try{return (U.DATA(n).words||[]).filter(w=>w&&w.w)}catch(e){return []}};
+function wrongWords(){const m=S.wm||{},k=S.wk||{},L=[],seen={};(window.UNITS_UI?UNITS_UI.ORDER:[]).forEach(n=>wordsOf(n).forEach(w=>{if(!seen[w.w]&&(m[w.w]||0)>(k[w.w]||0)){seen[w.w]=1;L.push(w)}}));return L}
+function setWords(L){if(L&&L.length)WORDS.splice(0,WORDS.length,...L)}
+function backWords(){WSEL=null;try{setWords(wordsOf(UNITS_UI.cur()))}catch(e){}}
+const _swW=showWords;showWords=function(){const cf=CF(),U=window.UNITS_UI;
+  if(WSEL==='wrong'){const W=wrongWords();if(W.length&&cf.wordWrong!==false)setWords(W);else WSEL=null}
+  if(WSEL!=null&&WSEL!=='wrong'){if(cf.wordPick===false)WSEL=null;else setWords(wordsOf(WSEL))}
+  if(WSEL==null)backWords();
+  _swW.apply(this,arguments);const st=document.querySelector('#main .stage')||document.querySelector('#main');if(!st||!U)return;
+  const cur=WSEL==null?U.cur():WSEL,bar=el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px'});
+  if(cf.wordPick!==false){const allow=Array.isArray(cf.wordUnits)&&cf.wordUnits.length?cf.wordUnits:U.ORDER;
+    U.ORDER.filter(n=>allow.includes(n)&&wordsOf(n).length).forEach(n=>bar.append(el('button',{class:'tab'+(cur===n?' on':''),style:'font-size:17px;padding:8px 12px',onclick:()=>{SFX.click();WSEL=n;showWords()}},WLAB(n))))}
+  if(cf.wordWrong!==false){const W=wrongWords();bar.append(el('button',{class:'tab'+(WSEL==='wrong'?' on':''),style:`font-size:17px;padding:8px 12px;${W.length?'':'opacity:.45'}`,onclick:()=>{if(!W.length){toast('\uc544\uc9c1 \ud2c0\ub9b0 \ub2e8\uc5b4\uac00 \uc5c6\uc5b4\uc694 \ud83d\udc4d',2000);return}SFX.click();WSEL='wrong';showWords()}},`\u274c \ud2c0\ub9b0 \ub2e8\uc5b4\ub9cc (${W.length})`))}
+  if(!bar.children.length)return;
+  const title=el('div',{style:'text-align:center;font-size:17px;font-weight:900;margin-top:4px'},WSEL==='wrong'?'\u274c \ud2c0\ub9b0 \ub2e8\uc5b4\ub97c \ubaa8\uc544\uc11c \uc5f0\uc2b5\ud574\uc694':`\ud83d\udcd8 ${WLAB(cur)} \ub2e8\uc5b4\ub97c \uc5f0\uc2b5\ud574\uc694`);
+  const g=st.querySelector('.playgrid');if(g){g.before(title,bar)}else st.append(title,bar)};
+const _spW=showPlay;showPlay=function(){backWords();return _spW.apply(this,arguments)};
+const _smW=showMap;showMap=function(first){backWords();return _smW.apply(this,arguments)};
+
 /* ---------- \ud83d\udecd \uc0c1\uc810: \uc120\uc0dd\ub2d8\uc774 \ub2eb\uac70\ub098 \uc544\uc774\ud15c \uac12\uc744 \uc870\uc808\ud574\uc694 ---------- */
 const SP0={};
 const _shopS=showShop;showShop=function(){const cf=CF();
@@ -8112,7 +8133,12 @@ const _dTS=drawT;drawT=function(s,my){_dTS(s,my);const box=s.querySelector('.car
     ...numRow('\uc544\uc774\ud15c \uac12','shopPct',c.shopPct||100,'%','100\uc774\uba74 \uc6d0\ub798 \uac12, 150\uc774\uba74 1.5\ubc30, 50\uc774\uba74 \ubc18\uac12\uc774\uc5d0\uc694. \uc774\ubbf8 \uc0b0 \ubb3c\uac74\uc740 \uadf8\ub300\ub85c\uc608\uc694.'),
     ...numRow('\ub2e8\uc6d0\ud3c9\uac00 \ubcf4\uc0c1','exCoin',c.exCoin!=null?c.exCoin:15,'\ucf54\uc778','\ub2e8\uc6d0\ud3c9\uac00\ub97c \ucc98\uc74c \ubcfc \ub54c \ud55c \ubc88\ub9cc \uc918\uc694.'),
     ...numRow('\ubc29\ud559 \ubcf5\uc2b5 \ubcf4\uc0c1','vacCoin',c.vacCoin!=null?c.vacCoin:10,'\ucf54\uc778','\ubc29\ud559 \ubcf5\uc2b5\uc744 \ud558\ub8e8\uc5d0 \ucc98\uc74c \ub05d\ub0c8\uc744 \ub54c \uc918\uc694.'),
-    ...numRow('\ub2e4 \ub9de\ud798 \ubcf4\ub108\uc2a4','vacBonus',c.vacBonus!=null?c.vacBonus:5,'\ucf54\uc778','\ubc29\ud559 \ubcf5\uc2b5 10\ubb38\uc81c\ub97c \ubaa8\ub450 \ub9de\ud788\uba74 \ub354 \uc918\uc694.'));
+    ...numRow('\ub2e4 \ub9de\ud798 \ubcf4\ub108\uc2a4','vacBonus',c.vacBonus!=null?c.vacBonus:5,'\ucf54\uc778','\ubc29\ud559 \ubcf5\uc2b5 10\ubb38\uc81c\ub97c \ubaa8\ub450 \ub9de\ud788\uba74 \ub354 \uc918\uc694.'),
+    ...two('\ub2e8\uc5b4 \uc5f0\uc2b5 \ub2e8\uc6d0 \uace0\ub974\uae30','wordPick',c.wordPick!==false,'\ucf1c\uae30','\ub044\uae30','\u300c\ub044\uae30\u300d\uba74 \ub2e8\uc5b4 \uc5f0\uc2b5\uc740 \uc9c0\uae08 \uc9c0\ub3c4\uc758 \ub2e8\uc6d0 \ub2e8\uc5b4\ub9cc \ub098\uc640\uc694.'),
+    ...two('\ud2c0\ub9b0 \ub2e8\uc5b4\ub9cc','wordWrong',c.wordWrong!==false,'\ucf1c\uae30','\ub044\uae30','\ub2e8\uc5b4 \uc5f0\uc2b5\uc5d0\uc11c \ud2c0\ub9b0 \ub2e8\uc5b4\ub9cc \ubaa8\uc544 \uc5f0\uc2b5\ud558\ub294 \ubc84\ud2bc\uc774\uc5d0\uc694. \ub2e4\uc2dc \ud55c \ubc88\uc5d0 \ub9de\ud788\uba74 \ubaa9\ub85d\uc5d0\uc11c \ube60\uc838\uc694.'));
+  {const A=[7,8,4,9,10,5,11,12,6],wu=Array.isArray(c.wordUnits)&&c.wordUnits.length?c.wordUnits:A;
+   sec.append(el('div',{class:'trow',style:'flex-wrap:wrap;gap:6px'},el('div',{class:'tl'},'\ub2e8\uc5b4 \uc5f0\uc2b5 \ub2e8\uc6d0'),...A.map(u=>el('button',{class:'tab'+(wu.includes(u)?' on':''),style:'font-size:15px',onclick:()=>{let L=wu.includes(u)?wu.filter(x=>x!==u):wu.concat(u);if(!L.length){toast('\ud55c \ub2e8\uc6d0\uc740 \ub0a8\uaca8 \uc8fc\uc138\uc694');return}save({wordUnits:L})}},(wu.includes(u)?'\ud83d\udfe2 ':'')+(u>=7?'L'+u:'S'+u)))),
+     el('small',{style:'display:block;margin:2px 0 8px'},'\ud83d\udfe2 \ub2e8\uc6d0\ub9cc \ud559\uc0dd\uc774 \uace0\ub97c \uc218 \uc788\uc5b4\uc694. \ub204\ub974\uba74 \ube60\uc9c0\uace0, \ub2e4\uc2dc \ub204\ub974\uba74 \ub4e4\uc5b4\uac00\uc694.'))}
   const f=el('input',{type:'date',value:c.vacFrom||'2027-01-06',style:'font-size:17px;padding:6px'}),t=el('input',{type:'date',value:c.vacTo||'2027-03-01',style:'font-size:17px;padding:6px'});
   sec.append(el('div',{class:'trow',style:'flex-wrap:wrap;gap:6px'},el('div',{class:'tl'},'\ubc29\ud559 \uae30\uac04'),f,el('span',{},'~'),t,el('button',{class:'tab on',style:'font-size:16px',onclick:()=>{if(!f.value||!t.value||f.value>t.value){toast('\ub0a0\uc9dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694');return}save({vacFrom:f.value,vacTo:t.value})}},'\uc800\uc7a5')),
     el('small',{style:'display:block;margin:2px 0 8px'},'\ubc29\ud559 \ubcf5\uc2b5 \ub3c4\uc7a5\uc744 \ucc0d\ub294 \uae30\uac04\uc774\uc5d0\uc694. \ub9c8\uc9c0\ub9c9 \ub0a0\uc740 \uac1c\ud559 \uc804\ub0a0\ub85c \ud574 \uc8fc\uc138\uc694.'),
