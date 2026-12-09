@@ -105,12 +105,18 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(getConfig())).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.api === 'ver') {
+    const g = ghGame_();
+    if (g) return ContentService.createTextOutput(JSON.stringify({ file: 'GitHub sslimgh/4 index.html', tag: g.meta.tag, assets: g.meta.av, app: APPV })).setMimeType(ContentService.MimeType.JSON);
     const f = findGame_();
     return ContentService.createTextOutput(JSON.stringify(f ? { file: f.getName(), updated: String(f.getLastUpdated()), size: f.getSize(), app: APPV } : { file: null })).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.api === 'load') {
     return ContentService.createTextOutput(loadState(e.parameter.u, e.parameter.p) || '').setMimeType(ContentService.MimeType.TEXT);
   }
+  // 1순위: GitHub(sslimgh/4)의 index.html을 그대로 씀 → GitHub에 올리기만 하면 드라이브에 따로 올릴 필요 없음
+  const gh = ghGame_();
+  let html = gh ? gh.lite : null;
+  if (!html) {
   const file = findGame_();
   if (!file) {
     return HtmlService.createHtmlOutput('<div style="font-family:sans-serif;padding:20px"><h2>구글 드라이브에서 게임 파일을 찾지 못했어요.</h2><p>게임 파일(이름에 <b>영어마을</b>이 들어간 .html 파일)을 <b>이 스크립트를 만든 계정</b>의 내 드라이브에 올려 주세요.</p><p>드라이브에 있는 html 파일: ' + listHtml_() + '</p></div>');
@@ -118,7 +124,7 @@ function doGet(e) {
   try { CacheService.getScriptCache().put('gameId', file.getId(), 600); } catch (err) {}
   // 게임 파일이 바뀌지 않았으면 가벼운 화면을 캐시에서 바로 꺼냄 (큰 파일을 매번 읽지 않음)
   const ver = file.getId() + '_' + file.getLastUpdated().getTime();
-  let html = liteGet_(ver);
+  html = liteGet_(ver);
   if (!html) {
     html = file.getBlob().getDataAsString('UTF-8');
     // 큰 그림·소리 덩어리는 빼고 가벼운 화면만 먼저 보냄 → 그림·소리는 getAssetPart로 나눠 받음 (학생 기기에 한 번 저장되면 다음부터는 안 받음)
@@ -128,6 +134,7 @@ function doGet(e) {
       html = html.slice(0, a) + '<script>var ASSETS=null;var ASSET_PARTS=' + Math.ceil(len / PART) + ';var ASSET_VER="' + ver + '";</script>' + html.slice(b + 9);
     }
     litePut_(ver, html);
+  }
   }
   // 학생별 자동 로그인 주소(…/exec?u=22번 김혜화)로 들어오면 이름을 게임에 넘겨 줌
   const u = (e && e.parameter && e.parameter.u) ? String(e.parameter.u).slice(0, 20) : '';
@@ -219,8 +226,70 @@ function litePut_(ver, html) {
 }
 const A_OPEN = '<script id="assets">var ASSETS=';
 const PART = 900000;
+
+/* ===== 게임 파일을 GitHub에서 읽기 =====
+   GitHub 앱(sslimgh/4)의 index.html 하나로 두 곳(앱·구글 주소)을 함께 씀.
+   앱 연결 블록만 빼고 쓰며, GitHub에 닿지 않으면 예전처럼 드라이브 파일을 씀. */
+const GH_GAME = 'https://raw.githubusercontent.com/sslimgh/4/main/index.html';
+function ghOn_() { try { return PropertiesService.getScriptProperties().getProperty('gameSrc') !== 'drive'; } catch (e) { return true; } }
+function ghTag_(fresh) {
+  const c = CacheService.getScriptCache();
+  let t = fresh ? null : c.get('ghTag');
+  if (t) return t;
+  try {
+    const r = UrlFetchApp.fetch(GH_GAME + '?t=' + Date.now(), { headers: { Range: 'bytes=0-0' }, muteHttpExceptions: true });
+    const code = r.getResponseCode(); if (code !== 206 && code !== 200) return null;
+    const h = r.getAllHeaders(); t = String(h.ETag || h.Etag || h.etag || '').replace(/\W/g, '').slice(0, 40);
+    if (!t) return null;
+    c.put('ghTag', t, 300); return t;
+  } catch (e) { return null; }
+}
+function ghGame_() {
+  if (!ghOn_()) return null;
+  const tag = ghTag_(); if (!tag) return null;
+  const c = CacheService.getScriptCache();
+  let meta = null; try { meta = JSON.parse(c.get('ghm_' + tag) || 'null'); } catch (e) {}
+  if (meta) { const lite = liteGet_('gh' + tag); if (lite) return { lite: lite, meta: meta }; }
+  try {
+    const r = UrlFetchApp.fetch(GH_GAME + '?t=' + tag, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    const orig = r.getContentText('UTF-8');
+    const oa = orig.indexOf(A_OPEN), ob = oa >= 0 ? orig.indexOf('</script>', oa) : -1;
+    if (orig.length < 100000 || oa < 0 || ob < 0) return null;
+    const json = orig.slice(oa + A_OPEN.length, ob - 1);
+    const st = Utilities.newBlob(orig.slice(0, oa + A_OPEN.length)).getBytes().length;
+    const av = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, json).map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 16);
+    let html = orig.slice(0, oa) + '<script>var ASSETS=null;var ASSET_PARTS=' + Math.ceil(json.length / PART) + ';var ASSET_VER="' + av + '";</script>' + orig.slice(ob + 9);
+    const h0 = html.indexOf('<head>') + 6, m = html.indexOf('<meta charset="utf-8">');
+    if (h0 > 5 && m > h0) html = html.slice(0, h0) + html.slice(m);   // 앱 연결 블록 빼기
+    html = html.replace(/window\.APPN='\d+';/, "window.APPN='__APPN__';");
+    meta = { tag: tag, av: av, st: st, len: json.length };
+    litePut_('gh' + tag, html);
+    c.put('ghm_' + tag, JSON.stringify(meta), 21600);
+    return { lite: html, meta: meta };
+  } catch (e) { return null; }
+}
+/* 그림·소리 조각: 큰 파일 전체가 아니라 필요한 부분만 받아 옴 */
+function ghPart_(i) {
+  if (!ghOn_()) return null;
+  const g = ghGame_(); if (!g) return null;
+  const M = g.meta, a = M.st + i * PART, b = Math.min(M.st + M.len, M.st + (i + 1) * PART) - 1;
+  if (a > b) return '';
+  try {
+    const r = UrlFetchApp.fetch(GH_GAME + '?t=' + M.tag, { headers: { Range: 'bytes=' + a + '-' + b }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 206) throw new Error('잠깐 연결이 안 돼요. 다시 받을게요');
+    const h = r.getAllHeaders(), t = String(h.ETag || h.Etag || h.etag || '').replace(/\W/g, '').slice(0, 40);
+    if (t && t !== M.tag) { ghTag_(true); throw new Error('게임 파일이 막 바뀌었어요. 다시 받을게요'); }
+    return r.getContentText('UTF-8');
+  } catch (e) { throw e; }
+}
+/* 선생님용: 드라이브 파일로 되돌리거나 다시 GitHub로 */
+function 게임파일_드라이브로() { PropertiesService.getScriptProperties().setProperty('gameSrc', 'drive'); Logger.log('이제 드라이브의 게임 파일을 써요'); }
+function 게임파일_GitHub로() { PropertiesService.getScriptProperties().deleteProperty('gameSrc'); CacheService.getScriptCache().remove('ghTag'); Logger.log('이제 GitHub의 게임 파일을 써요'); }
 /* 그림·소리 조각 하나를 돌려줌 (게임 화면이 여러 번 나눠 부름) */
 function getAssetPart(i) {
+  const gp = ghPart_(i);
+  if (gp != null) return gp;
   const cache = CacheService.getScriptCache();
   let f = null;
   const id = cache.get('gameId');
