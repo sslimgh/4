@@ -262,6 +262,7 @@ function ghSync_() {
     const f = DriveApp.createFile(Utilities.newBlob(html, 'text/html', GAME_FILE));
     const old = P.getProperty('driveId');
     P.setProperties({ driveTag: tag, driveId: f.getId() });
+    P.deleteProperty('syncErr');
     if (old && old !== f.getId()) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) {} }
     try { CacheService.getScriptCache().put('gameId', f.getId(), 600); } catch (e) {}
   } catch (e) { try { P.setProperty('syncErr', new Date().toISOString() + ' ' + String(e && e.message || e).slice(0, 300)); } catch (x) {}

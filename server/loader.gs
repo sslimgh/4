@@ -26,3 +26,6 @@ if (typeof doPost !== 'function') { globalThis.doPost = function () { return Con
 function 지금_새코드_받기() { var C = CacheService.getScriptCache(); C.remove('src_n'); var s = src_load_(); Logger.log(s ? '새 코드 ' + s.length + '자를 받았어요' : '받지 못했어요'); }
 /* 권한 목록(지우지 마세요): GitHub 코드가 쓰는 구글 기능을 미리 알려 주는 줄이에요 */
 function 권한_목록_() { return [SpreadsheetApp, PropertiesService, ContentService, HtmlService, CacheService, DriveApp, ScriptApp, LockService, Utilities, Session, UrlFetchApp]; }
+
+/* 드라이브에 게임 파일을 저장하는 권한 확인 (GitHub → 드라이브 자동 복사에 필요) */
+function 드라이브_권한_확인() { const f = DriveApp.createFile('권한확인.txt', 'ok'); f.setTrashed(true); Logger.log('드라이브 저장 권한 OK'); }
