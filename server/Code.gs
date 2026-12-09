@@ -136,6 +136,8 @@ function doGet(e) {
     litePut_(ver, html);
   }
   }
+  // 구글 주소 화면도 GitHub 앱과 똑같이 doPost로 직접 부름 (서버 코드를 GitHub에서 불러와도 모든 기능이 그대로 됨)
+  html = html.replace('<head>', '<head>' + gsrShim_());
   // 학생별 자동 로그인 주소(…/exec?u=22번 김혜화)로 들어오면 이름을 게임에 넘겨 줌
   const u = (e && e.parameter && e.parameter.u) ? String(e.parameter.u).slice(0, 20) : '';
   const cl = (e && e.parameter && e.parameter.c) ? String(e.parameter.c).slice(0, 20) : '';
@@ -300,6 +302,22 @@ function getAssetPart(i) {
   const a = html.indexOf(A_OPEN), b = html.indexOf('</script>', a);
   const json = html.slice(a + A_OPEN.length, b - 1);
   return json.slice(i * PART, (i + 1) * PART);
+}
+
+/* google.script.run 대신 doPost(rpc)로 부르는 짧은 코드 — GitHub 앱의 연결 블록과 같은 방식 */
+function gsrShim_() {
+  let url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  url = url.replace(/\/dev$/, '/exec');
+  if (!/^https:\/\/script\.google\.com\//.test(url)) url = 'https://script.google.com/macros/s/AKfycbzqoouTfjwKWxpLjmvbFm7Tkk10Vyw0rGIzImp2MVfq1WyvL68fUg2QJCKVyIZC1_Jdew/exec';
+  return '<script>(function(){var API=' + JSON.stringify(url) + ';' +
+    'function call(fn,args,ok,bad,tries){var body=(fn==="C")?{rpc:1,c:args[0]||"",f:args[1],a:args[2]||[]}:{rpc:1,c:"",f:fn,a:args};' +
+    'fetch(API,{method:"POST",body:JSON.stringify(body),credentials:"omit",redirect:"follow",cache:"no-store"})' +
+    '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})' +
+    '.then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error("server")}if(j&&j.ok){ok&&ok(j.r===undefined?null:j.r)}else{throw new Error(j&&j.err||"server")}})' +
+    '.catch(function(e){if((tries||0)<1&&/HTTP 5|Failed to fetch|NetworkError|server/.test(String(e&&e.message))){setTimeout(function(){call(fn,args,ok,bad,(tries||0)+1)},1200);return}bad&&bad(e)})}' +
+    'function runner(ok,bad){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return runner(h,bad)};if(k==="withFailureHandler")return function(h){return runner(ok,h)};if(k==="withUserObject")return function(){return runner(ok,bad)};return function(){call(k,Array.prototype.slice.call(arguments),ok,bad,0)}}})}' +
+    'var g=window.google=window.google||{};var host=(g.script&&g.script.host)||{close:function(){}};g.script={run:runner(null,null),host:host,url:(g.script&&g.script.url)};})();</script>';
 }
 
 function esc_(s) { return String(s).replace(/[^\w ]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4)); }
