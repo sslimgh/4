@@ -107,7 +107,7 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.api === 'ver') {
     ghSync_();
     const f = findGame_(), P = PropertiesService.getScriptProperties();
-    return ContentService.createTextOutput(JSON.stringify(f ? { file: f.getName(), id: f.getId(), updated: String(f.getLastUpdated()), size: f.getSize(), app: APPV, ghTag: P.getProperty('driveTag'), fromGh: f.getId() === P.getProperty('driveId') } : { file: null })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify(f ? { file: f.getName(), id: f.getId(), updated: String(f.getLastUpdated()), size: f.getSize(), app: APPV, ghTag: P.getProperty('driveTag'), syncErr: P.getProperty('syncErr'), fromGh: f.getId() === P.getProperty('driveId') } : { file: null })).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.api === 'load') {
     return ContentService.createTextOutput(loadState(e.parameter.u, e.parameter.p) || '').setMimeType(ContentService.MimeType.TEXT);
@@ -264,7 +264,7 @@ function ghSync_() {
     P.setProperties({ driveTag: tag, driveId: f.getId() });
     if (old && old !== f.getId()) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) {} }
     try { CacheService.getScriptCache().put('gameId', f.getId(), 600); } catch (e) {}
-  } catch (e) {
+  } catch (e) { try { P.setProperty('syncErr', new Date().toISOString() + ' ' + String(e && e.message || e).slice(0, 300)); } catch (x) {}
   } finally { lock.releaseLock(); }
 }
 /* 선생님용: GitHub 자동 복사 끄기/켜기, 지금 바로 복사 */
