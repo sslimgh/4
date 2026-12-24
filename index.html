@@ -1394,11 +1394,11 @@ showMap=function(first){_showMap(first);if(!ONLINE()||!S.name||S.name==='0\ubc88
 
 /* \ud83c\udf88 \uc120\ubb3c \ud48d\uc120 (\uc9c0\ub3c4) \u00b7 \u2728 \ud669\uae08 \ubaa8\ubaa8 (\ud65c\ub3d9 \uc911) */
 function balloonEvent(){S.D.bev=S.D.bev||0;if(S.D.bev>=3||Math.random()>.35)return;setTimeout(()=>{if(!document.querySelector('.map'))return;const b=el('button',{class:'giftbal',title:'\ub20c\ub7ec \ubd10\uc694!'},'\ud83c\udf88',el('span',{},'\ud83c\udf81'));
-  b.onclick=e=>{S.D.bev++;b.classList.add('pop');const r=Math.random();let msg;if(r<.12){const L=(typeof SHOP!=='undefined'?SHOP:[]).filter(x=>x[1]!=='char'&&x[1]!=='box'&&!S.items.includes(x[0])&&x[4]<=400);if(L.length){const it=L[Math.floor(Math.random()*L.length)];S.items.push(it[0]);msg=`\uc120\ubb3c \ud48d\uc120\uc5d0\uc11c ${it[2]} ${it[3]}\uc774(\uac00) \ub098\uc654\uc5b4\uc694! \uc0c1\uc810\uc5d0\uc11c \uafb8\ubc00 \uc218 \uc788\uc5b4\uc694`}}
+  b.onclick=e=>{if(b.dataset.got)return;b.dataset.got=1;S.D.bev++;b.classList.add('pop');const r=Math.random();let msg;if(r<.12){const L=(typeof SHOP!=='undefined'?SHOP:[]).filter(x=>x[1]!=='char'&&x[1]!=='box'&&!S.items.includes(x[0])&&x[4]<=400);if(L.length){const it=L[Math.floor(Math.random()*L.length)];S.items.push(it[0]);msg=`\uc120\ubb3c \ud48d\uc120\uc5d0\uc11c ${it[2]} ${it[3]}\uc774(\uac00) \ub098\uc654\uc5b4\uc694! \uc0c1\uc810\uc5d0\uc11c \uafb8\ubc00 \uc218 \uc788\uc5b4\uc694`}}
     if(!msg){const c=10+Math.floor(Math.random()*21);addCoin(c,e.clientX,e.clientY);msg=`\uc120\ubb3c \ud48d\uc120\uc5d0\uc11c \ud83e\ude99${c}\uc774 \ub098\uc654\uc5b4\uc694!`}save();SFX.win();toast('\ud83c\udf88 '+msg,2600);setTimeout(()=>b.remove(),500)};
   document.body.append(b);setTimeout(()=>b.remove(),14000)},1500+Math.random()*4000)}
 const _ok=SFX.ok;
-SFX.ok=function(){const r=_ok.apply(this,arguments);try{S.D.gold=S.D.gold||0;if(S.D.gold<3&&Math.random()<.05&&!document.querySelector('.goldmomo')){const g=el('button',{class:'goldmomo'},avatar(84),el('span',{class:'gmtx'},'\ud669\uae08 \ubaa8\ubaa8! \ub20c\ub7ec\uc694'));g.onclick=e=>{S.D.gold++;addCoin(30,e.clientX,e.clientY);tone([[880,.1],[1175,.1],[1568,.25]]);toast('\u2728 \ud669\uae08 \ubaa8\ubaa8\ub97c \uc7a1\uc558\uc5b4\uc694! \ud83e\ude9930',2200);g.classList.add('got');setTimeout(()=>g.remove(),400)};document.body.append(g);setTimeout(()=>g.remove(),4500)}}catch(e){}return r};
+SFX.ok=function(){const r=_ok.apply(this,arguments);try{const C=((typeof CFG!=='undefined'&&CFG)||{});if(C.gmOn===false)return r;S.D.gold=S.D.gold||0;const mx=C.gmMax!=null?+C.gmMax:3,pc=C.gmP!=null?+C.gmP:5;if(!window.__gmPend&&S.D.gold<mx&&Math.random()*100<pc)window.__gmPend=1}catch(e){}return r};const _gwin=SFX.win;SFX.win=function(){const r=_gwin.apply(this,arguments);if(window.__gmPend)setTimeout(gmShow,700);return r};function gmShow(){try{const C=((typeof CFG!=='undefined'&&CFG)||{});if(!window.__gmPend||C.gmOn===false||document.querySelector('.goldmomo')||!document.querySelector('.overlay .modal'))return;window.__gmPend=0;const coin=C.gmCoin!=null?+C.gmCoin:30;let got=false;const g=el('button',{class:'goldmomo'},avatar(84),el('span',{class:'gmtx'},'\ud669\uae08 \ubaa8\ubaa8! \ub20c\ub7ec\uc694'));g.onclick=e=>{if(got)return;got=true;S.D.gold=(S.D.gold||0)+1;if(coin)addCoin(coin,e.clientX,e.clientY);save();tone([[880,.1],[1175,.1],[1568,.25]]);toast('\u2728 \ud669\uae08 \ubaa8\ubaa8\ub97c \uc7a1\uc558\uc5b4\uc694!'+(coin?' \ud83e\ude99'+coin:''),2200);g.classList.add('got');setTimeout(()=>g.remove(),400)};document.body.append(g);setTimeout(()=>g.remove(),5000)}catch(e){}}
 Object.assign(window.G||{},{showPlay,showMap,showBalloon,showMemory,showSentence,WORDS});
 
 /* ===================== Lesson 12 What Do You Do? ===================== */
@@ -5445,7 +5445,7 @@ R.gmatch=(st)=>new Promise(res=>{const Q=shuffle(st.qs.slice());let n=0,miss=0;
   st.pics.forEach((k,i)=>{const b=el('button',{class:'opt'},el('img',{src:I(k)}));g.append(b);
     b.onclick=async e=>{const q=Q[n];if(!q||b.dataset.done)return;if(i===q[1]){b.dataset.done=1;b.classList.add('ok');SFX.ok();reward(e.clientX,e.clientY);b.append(el('div',{class:'en',style:'font-size:15px'},q[0]));await sayT(q[0]);n++;next()}
       else{miss++;b.classList.add('no');SFX.no();setTimeout(()=>b.classList.remove('no'),400)}}});
-  const next=()=>{if(n>=Q.length){bub.textContent='\ubaa8\ub450 \ub9de\ud614\uc5b4\uc694!';setTimeout(()=>res(stars(miss)),700);return}sent.innerHTML='';sent.append(el('span',{},Q[n][0]),el('button',{class:'spk',style:'position:static',onclick:()=>sayT(Q[n][0])},'\ud83d\udd0a'));bub.textContent=`\ubb38\uc7a5\uc744 \uc77d\uace0, \uc54c\ub9de\uc740 \uadf8\ub9bc\uc744 \uace8\ub77c\uc694. (${n+1}/${Q.length})`};next()});
+  const next=()=>{if(n>=Q.length){bub.textContent='\ubaa8\ub450 \ub9de\ud614\uc5b4\uc694!';setTimeout(()=>res(stars(miss)),700);return}sent.innerHTML='';sent.append(el('span',{},Q[n][0]),el('button',{class:'spk',style:'position:static',onclick:()=>{if(Q[n])sayT(Q[n][0])}},'\ud83d\udd0a'));bub.textContent=`\ubb38\uc7a5\uc744 \uc77d\uace0, \uc54c\ub9de\uc740 \uadf8\ub9bc\uc744 \uace8\ub77c\uc694. (${n+1}/${Q.length})`};next()});
 
 /* ---------- \ub0b1\ub9d0 \uace8\ub77c \ubb38\uc7a5 \ub9cc\ub4e4\uae30 (+ \uc9c1\uc811 \uc368 \ubcf4\uae30) ---------- */
 function buildSentence(side,bub,o){return new Promise(done=>{let miss=0;const sel=o.groups.map(()=>null);
@@ -6212,7 +6212,7 @@ const KINDS={
  uni:{n:'\ub9dd\uc544\uc9c0',e:['\ud83e\udd5a','\ud83d\udc34','\ud83d\udc34','\ud83e\udd84','\ud83e\udd84','\ud83e\udd84'],nm:['\uc54c','\uc544\uae30 \ub9dd\uc544\uc9c0','\uaf2c\ub9c8 \ub9dd\uc544\uc9c0','\uc720\ub2c8\ucf58','\uba4b\uc9c4 \uc720\ub2c8\ucf58','\uc804\uc124\uc758 \uc720\ub2c8\ucf58'],egg:'hue-rotate(250deg) saturate(2)',sz:[.78,.62,.7,.8,.9,.95],un:()=>[maxSt(),4,'\ub3d9\ubb3c \uce5c\uad6c\ub97c \u300c\uba4b\uc7c1\uc774\u300d\uae4c\uc9c0 \ud0a4\uc6b0\uae30',1]}
 };
 const KORD=['momo','dog','cat','rabbit','chick','sea','dino','uni'];
-const STAGES=[0,40,150,350,700,1200];
+const STAGES=[0,40,150,350,700,1200];const ST0=STAGES.slice();const CF2=()=>((typeof CFG!=='undefined'&&CFG)||{});function stg(){const m=Math.max(100,Math.min(20000,+CF2().petMax||1200));for(let i=0;i<6;i++)STAGES[i]=Math.round(ST0[i]*m/1200)}function petPause(){const c=CF2();if(c.petVac===false)return false;const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const f=c.vacFrom||'2027-01-06',e=c.vacTo||'2027-03-01';return t>=f&&t<=e}function gx(p,n){if(!p||!(n>0))return 0;const D=PD(),cap=Math.max(1,+CF2().petXpDay||40);D.xp=D.xp||0;const a=Math.max(0,Math.min(n,cap-D.xp));D.xp+=a;p.xp+=a;return a}
 const TYPES={abc:['\ucd08\ub85d','hue-rotate(-75deg)','\uae00\uc790\ub97c \ub9ce\uc774 \uacf5\ubd80\ud574\uc11c'],word:['\ubd84\ud64d','hue-rotate(170deg) saturate(1.3)','\ub0b1\ub9d0\uc744 \ub9ce\uc774 \uacf5\ubd80\ud574\uc11c'],lesson:['\ud30c\ub791','none','\uad50\uacfc\uc11c \ud65c\ub3d9\uc744 \ub9ce\uc774 \ud574\uc11c']};
 const TK={meal:['\ud83c\udf5a','\ubc25',35],snack:['\ud83c\udf6a','\uac04\uc2dd',10],bath:['\ud83d\udec1','\ubaa9\uc695',20],play:['\u26bd','\ub180\uc774',20],walk:['\ud83d\udeb6','\uc0b0\ucc45',15]};
 const TKMAX=9,CARECAP=10;
@@ -6220,19 +6220,21 @@ const ymd2=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const bStars=()=>Object.values(S.bs||{}).reduce((a,b)=>a+b,0);
 const PS=()=>S.pets||(S.pets={});
 const maxSt=()=>Math.max(0,...Object.values(PS()).map(p=>p.st||0));
-const stageOf=x=>{let i=0;STAGES.forEach((v,j)=>{if(x>=v)i=j});return i};
+const stageOf=x=>{stg();let i=0;STAGES.forEach((v,j)=>{if(x>=v)i=j});return i};
 function newPet(kind,nm){return{k:kind,nm:nm||KINDS[kind].n,xp:0,st:0,full:70,clean:80,joy:70,en:80,poop:0,pt:Date.now(),sick:false,bond:10,t:Date.now(),ty:''}}
 function PD(){const today=ymd2(new Date());if(!S.pdy||S.pdy.d!==today)S.pdy={d:today,care:0,pat:0,nap:0,g:{},poop:0};if(!S.pdy.g)S.pdy.g={};return S.pdy}
 function TKS(){if(!S.tk)S.tk={meal:0,snack:0,bath:0,play:0,walk:0};return S.tk}
 /* \uc608\uc804(1\ub2e8\uacc4) \ubaa8\ubaa8 \uae30\ub85d\uc744 \uc62e\uaca8\uc694 */
 function migrate(){if(S.pets||!S.pet)return;const o=S.pet;const g=(o.xp||0)+totalStars()*2+bStars()*2;S.pets={momo:Object.assign(newPet('momo','\ubaa8\ubaa8'),{xp:g,st:o.st||0,ty:o.ty||'',full:o.food??70,joy:o.joy??70})};S.petCur='momo';TKS().meal=Math.min(TKMAX,o.bag||0);S.petK=o.k||{};delete S.pet;save()}
 function CP(){migrate();const p=PS()[S.petCur];return p||null}
-function decay(p){p=p||CP();if(!p)return p;const now=Date.now(),h=Math.max(0,(now-(p.t||now))/3600000);
-  p.full=Math.max(0,p.full-h*1.7);p.clean=Math.max(0,p.clean-h*1.3);p.joy=Math.max(0,p.joy-h*1.4);p.en=Math.min(100,p.en+h*3);
-  if(h>24)p.bond=Math.max(0,p.bond-(h-24)*0.25);
-  if(p.st>0){while(p.poop<3&&now-p.pt>=7*3600000){p.poop++;p.pt+=7*3600000}if(now-p.pt>=7*3600000)p.pt=now}else p.pt=now;
+function decay(p){p=p||CP();if(!p)return p;const now=Date.now(),raw=Math.max(0,(now-(p.t||now))/3600000),pz=petPause();
+  /* \ubc29\ud559\uc5d0\ub294 \uba48\ucd94\uace0, \uc624\ub798 \uc548 \uc640\ub3c4 \ud558\ub8e8\uce58\ub9cc \uc904\uc5b4\uc694. \uc548 \uc654\ub2e4\ub294 \uc774\uc720\ub9cc\uc73c\ub85c\ub294 \uc544\ud504\uc9c0 \uc54a\uc544\uc694 */
+  const h=pz?0:Math.min(raw,24),off=raw>3;const dn=(v,r,fl)=>{const n=Math.max(0,v-h*r);return off?Math.max(n,Math.min(v,fl)):n};
+  p.full=dn(p.full,1.7,25);p.clean=dn(p.clean,1.3,30);p.joy=dn(p.joy,1.4,30);p.en=Math.min(100,p.en+h*3);
+  if(!pz&&raw>24)p.bond=Math.max(0,p.bond-Math.min(raw-24,48)*0.25);
+  if(p.st>0&&!pz){if(off){if(now-p.pt>=7*3600000&&p.poop<2)p.poop++;p.pt=now}else{while(p.poop<3&&now-p.pt>=7*3600000){p.poop++;p.pt+=7*3600000}if(now-p.pt>=7*3600000)p.pt=now}}else p.pt=now;
   if(p.st>0&&!p.sick&&(p.poop>=3||(p.full<15&&p.clean<20)))p.sick=true;
-  if(h>=48)p.away=true;p.t=now;return p}
+  if(raw>=48&&!pz)p.away=true;p.t=now;return p}
 const night=()=>{const h=new Date().getHours();return h>=22||h<7};
 function pname(p){const K=KINDS[p.k];const sn=K.nm?K.nm[p.st]:(p.st?ST_W[p.st]+' '+K.n:'\uc54c');return p.k==='momo'&&p.st>=3&&p.ty?TYPES[p.ty][0]+' '+sn:sn}
 function picon(p){const K=KINDS[p.k];return p.st===0?'\ud83e\udd5a':K.img?'\ud83d\udd35':K.e[p.st]}
@@ -6252,16 +6254,16 @@ function mood(p){if(p.st===0)return p.xp>=30?'\uc54c\uc774 \ub4e4\uc369\ub4e4\uc
   if(p.full<30)return '\ubc30\uace0\ud30c\uc694\u2026 \ud83c\udf5a \ubc25 \uc8fc\uc138\uc694';if(p.clean<30)return '\ubab8\uc774 \uadfc\uc9c8\uadfc\uc9c8\ud574\uc694. \uc53b\uace0 \uc2f6\uc5b4\uc694 \ud83d\udec1';if(p.en<25)return '\ub108\ubb34 \ud53c\uace4\ud574\uc694. \ud83d\udca1 \uc7ac\uc6cc \uc8fc\uc138\uc694';if(p.joy<30)return '\uc2ec\uc2ec\ud574\uc694. \uac19\uc774 \ub180\uc544\uc694 \u26bd';
   if(night()&&p.en<90)return '\ubc24\uc774 \uae4a\uc5c8\uc5b4\uc694\u2026 \ud83d\udca4 \ud83d\udca1 \uc7ac\uc6cc \uc904\ub798\uc694?';return ['\uc624\ub298\ub3c4 \uac19\uc774 \uc601\uc5b4 \ub180\uc774 \ud558\uc790!','\uae30\ubd84 \ucd5c\uace0\uc608\uc694!','\ub098\ub97c \ub20c\ub7ec \ubd10\uc694!','\uc0b0\ucc45 \uac00\uace0 \uc2f6\uc5b4\uc694 \ud83d\udeb6','\uae30\ucd08 \uc12c\uc5d0 \uac00 \ubcfc\uae4c\uc694?'][Math.floor(Date.now()/9000)%5]}
 function needIcon(p){if(!p)return '';if(p.st===0)return Object.values(TKS()).some(v=>v>0)?'\ud83c\udf9f':'';return p.sick?'\ud83e\udd12':p.poop?'\ud83d\udca9':p.full<30?'\ud83c\udf5a':p.clean<30?'\ud83d\udec1':p.joy<30?'\u26bd':p.en<25?'\ud83d\udca1':''}
-function addXp(n){const p=CP();if(p)p.xp+=n}
-function earn(n,src,silent){const T=TKS();const got=[];for(let i=0;i<n;i++){const ks=Object.keys(TK).filter(k=>T[k]<TKMAX);if(!ks.length)break;let r=Math.random()*ks.reduce((a,k)=>a+TK[k][2],0),pick=ks[0];for(const k of ks){r-=TK[k][2];if(r<=0){pick=k;break}}T[pick]++;got.push(TK[pick][0])}
+function addXp(n){const p=CP();if(p)gx(p,n)}
+function earn(n,src,silent){const T=TKS();const got=[];for(let i=0;i<n;i++){const ks=Object.keys(TK).filter(k=>T[k]<TKMAX);if(!ks.length)break;const cp=CP(),wt=k=>TK[k][2]*((cp&&cp.st&&((k==='meal'&&cp.full<50)||(k==='bath'&&cp.clean<50)||(k==='play'&&cp.joy<50)))?3:1);let r=Math.random()*ks.reduce((a,k)=>a+wt(k),0),pick=ks[0];for(const k of ks){r-=wt(k);if(r<=0){pick=k;break}}T[pick]++;got.push(TK[pick][0])}
   S.petK=S.petK||{};S.petK[src]=(S.petK[src]||0)+n;addXp(n*5);saveSoon();
   if(!silent){if(got.length)toast(`\ud83c\udf9f \ud65c\ub3d9\uad8c +${got.length}  ${got.join(' ')}`,2200);else toast('\ud83c\udf9f \ud65c\ub3d9\uad8c\uc774 \uac00\ub4dd \ucc3c\uc5b4\uc694. \uba3c\uc800 \uc368 \uc8fc\uc138\uc694!',2400)}
   if(got.length)setTimeout(checkUnlock,400);return got.length}
 async function checkEvo(){const p=CP();if(!p)return false;const ns=stageOf(p.xp);if(ns<=p.st)return false;
   let tyMsg='';if(p.k==='momo'&&ns>=3&&!p.ty){const k=S.petK||{};p.ty=(k.abc||0)>=(k.word||0)&&(k.abc||0)>=(k.lesson||0)?'abc':(k.word||0)>=(k.lesson||0)?'word':'lesson';tyMsg=`<p style="font-size:17px">${TYPES[p.ty][2]} <b>${TYPES[p.ty][0]} \ubaa8\ubaa8</b>\uac00 \ub418\uc5c8\uc5b4\uc694!</p>`}
-  const old=p.st;p.st=ns;const c=ns*20;S.coin+=c;save();sync();SFX.win();confettiE(30);
+  const old=p.st;p.st=ns;const ec=CF2().evoCoin!=null?+CF2().evoCoin:20;let c=0;for(let j=old+1;j<=ns;j++)c+=j*ec;S.coin+=c;save();sync();SFX.win();confettiE(30);
   const box=el('div');box.append(el('div',{style:'font-size:22px;font-weight:900;color:#e8590c'},old===0?'\ud83d\udc23 \uc54c\uc774 \uae68\uc84c\uc5b4\uc694!':'\u2728 '+p.nm+'(\uc774)\uac00 \uc790\ub790\uc5b4\uc694!'),el('div',{style:'display:flex;justify-content:center;margin:8px'},art(p,140)),el('h2',{style:'margin:2px 0'},pname(p)));
-  await modal(box.innerHTML+tyMsg+`<p style="font-size:17px">\uc120\ubb3c\ub85c \ud83e\ude99${c}\uc744 \ubc1b\uc558\uc5b4\uc694!${STAGES[ns+1]?'':'<br>\ucd5c\uace0 \ubaa8\uc2b5\uc774\uc5d0\uc694!'}</p>`,[['\uc57c\ud638!','',1]]);
+  await modal(box.innerHTML+tyMsg+`<p style="font-size:17px">${c?'\uc120\ubb3c\ub85c \ud83e\ude99'+c+'\uc744 \ubc1b\uc558\uc5b4\uc694!':''}${STAGES[ns+1]?'':'<br>\ucd5c\uace0 \ubaa8\uc2b5\uc774\uc5d0\uc694!'}</p>`,[['\uc57c\ud638!','',1]]);
   sayP(old===0?'Hello! Nice to meet you!':'Thank you! I love you!');setTimeout(checkUnlock,300);return true}
 function unlocked(k){const K=KINDS[k];if(!K.un)return true;const[a,b]=K.un();return a>=b}
 async function checkUnlock(){S.unl=S.unl||[];const nw=KORD.filter(k=>KINDS[k].un&&unlocked(k)&&!S.unl.includes(k)&&!PS()[k]);if(!nw.length)return;nw.forEach(k=>S.unl.push(k));save();
@@ -6306,6 +6308,7 @@ async function showPetHome(){BACK=null;TB_STEP=false;ACTIVE=++RUNID;const my=ACT
     room.append(el('div',{class:'dock'},dk('\ud83c\udf5a','\ubc25',T.meal,()=>use('meal'),p.full<30&&T.meal),dk('\ud83c\udf6a','\uac04\uc2dd',T.snack,()=>use('snack')),dk('\ud83d\udec1','\ubaa9\uc695',T.bath,()=>use('bath'),p.clean<30&&T.bath),dk('\u26bd','\ub180\uc774',T.play,()=>use('play'),p.joy<30&&T.play),dk('\ud83d\udeb6','\uc0b0\ucc45',T.walk,()=>use('walk')),
       dk('\u270b','\uc4f0\ub2e4\ub4ec',null,()=>pat(room.querySelector('.art'))),dk('\ud83d\udca1','\uc7ac\uc6b0\uae30',null,nap,(p.en<25||night()&&p.en<90)&&p.st),p.sick?dk('\ud83c\udfe5','\ubcd1\uc6d0',null,hospital,true):dk('\ud83e\uddf9','\uce58\uc6b0\uae30',null,cleanPoop,p.poop>0)));
     /* \uc624\ub978\ucabd */
+    side.append(el('div',{style:'display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#fff9db;border:2px dashed #fcc419;border-radius:14px;padding:6px 8px;font-size:15px;font-weight:900'},el('span',{},'\ud83d\udcd6 \uacf5\ubd80'),el('span',{style:'color:#f08c00'},'\u279c'),el('span',{},'\ud83c\udf9f \ud65c\ub3d9\uad8c'),el('span',{style:'color:#f08c00'},'\u279c'),el('span',{},'\ud83c\udf5a\ud83d\udec1\u26bd'),el('span',{style:'color:#f08c00'},'\u279c'),el('span',{},p.st?'\ud83c\udf1f \uc465\uc465':'\ud83d\udc23 \uc465\uc465')));
     const tw=todayWord();
     side.append(el('div',{class:'ebox'},el('div',{class:'t'},'\ud83c\udf9f \ud65c\ub3d9\uad8c \uc5bb\uae30',el('span',{style:'font-size:12px;color:#6b7a90'},'\uacf5\ubd80\ud560\uc218\ub85d \ub9ce\uc774 \uc0dd\uaca8\uc694')),
       el('div',{class:'ebtn'},el('button',{style:'background:#51cf66',onclick:showBasic},'\ud83d\udd24 \uae30\ucd08 \uc12c',el('small',{},`\u2b50 ${bStars()}/${NSTG*3}`)),el('button',{style:'background:#339af0',onclick:showFish},'\ud83d\udc1f \ub09a\uc2dc',el('small',{},'\uc54c\ud30c\ubcb3')),el('button',{style:'background:#20c997',onclick:showMole},'\ud83d\udd28 \ub450\ub354\uc9c0',el('small',{},'\ub0b1\ub9d0'))),
@@ -6319,7 +6322,7 @@ async function showPetHome(){BACK=null;TB_STEP=false;ACTIVE=++RUNID;const my=ACT
       if(!A.length)fl.append(el('span',{style:'background:none;color:#6b7a90'},L?'\uce5c\uad6c\ub4e4 \ub3d9\ubb3c\uc774 \uace7 \uc5ec\uae30\uc5d0 \ubcf4\uc5ec\uc694':'(\uad6c\uae00 \ud559\uc0dd \uc8fc\uc18c\uc5d0\uc11c \ubcf4\uc5ec\uc694)'))})};
   const fxAt=(t,n=3)=>{const m=room.querySelector('.pmid');if(!m)return;for(let i=0;i<n;i++){const f=el('span',{class:'fxl',style:`left:${30+Math.random()*40}%;top:${25+Math.random()*30}%;animation-delay:${i*.12}s`},t);m.append(f);setTimeout(()=>f.remove(),1400)}};
   const hop=()=>{const a=room.querySelector('.art');if(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}};
-  const care=(xp,need)=>{const D=PD(),p=CP();p.bond=Math.min(100,p.bond+(need?2:1));p.away=false;if(D.care<CARECAP){D.care++;p.xp+=xp}else if(!D.capTold){D.capTold=1;toast('\uc624\ub298 \uc131\uc7a5\uc740 \ucda9\ubd84\ud574\uc694. \ub3cc\ubd10 \uc8fc\ub294 \uac74 \uacc4\uc18d\ud560 \uc218 \uc788\uc5b4\uc694 \ud83d\udc9b',2400)}};
+  const care=(xp,need)=>{const D=PD(),p=CP();p.bond=Math.min(100,p.bond+(need?2:1));p.away=false;if(D.care<CARECAP&&gx(p,xp)>0){D.care++}else if(!D.capTold){D.capTold=1;toast('\uc624\ub298 \uc131\uc7a5\uc740 \ucda9\ubd84\ud574\uc694. \ub3cc\ubd10 \uc8fc\ub294 \uac74 \uacc4\uc18d\ud560 \uc218 \uc788\uc5b4\uc694 \ud83d\udc9b',2400)}};
   const use=async k=>{if(busy)return;const p=CP(),T=TKS();if(T[k]<1){SFX.no();toast(`${TK[k][0]} ${TK[k][1]} \ud65c\ub3d9\uad8c\uc774 \uc5c6\uc5b4\uc694. \uae30\ucd08 \uc12c\uc774\ub098 \ub180\uc774\ub97c \ud574\uc11c \uc5bb\uc5b4\uc694!`,2300);return}
     if(p.st===0){if(k==='bath'||k==='meal'){}else{SFX.no();toast('\uc544\uc9c1 \uc54c\uc774\uc5d0\uc694. \ud83c\udf5a \ubc25\uc774\ub098 \ud83d\udec1 \ubaa9\uc695\uc73c\ub85c \uc54c\uc744 \ub3cc\ubd10 \uc8fc\uc138\uc694',2300);return}}
     if(p.sick&&(k==='play'||k==='walk')){SFX.no();toast('\uc544\ud30c\uc11c \ubabb \ub180\uc544\uc694. \ud83c\udfe5 \ubcd1\uc6d0\uc5d0 \uba3c\uc800 \uac00\uc694',2200);return}
@@ -6338,13 +6341,13 @@ async function showPetHome(){BACK=null;TB_STEP=false;ACTIVE=++RUNID;const my=ACT
   const pat=a=>{const p=CP(),D=PD();if(a){for(let i=0;i<3;i++){const h=el('span',{class:'heart',style:`left:${30+Math.random()*40}%;top:${10+Math.random()*30}%`},'\ud83d\udc9b');a.append(h);setTimeout(()=>h.remove(),1000)}a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
     const L=p.st===0?[['\u2026','(\uc54c \uc18d\uc5d0\uc11c \uafc8\ud2c0\uafc8\ud2c0)']]:p.sick?[["I'm sick.",'\ub098 \uc544\ud30c.']]:p.full<30?[["I'm hungry.",'\ub098 \ubc30\uace0\ud30c.']]:p.en<25?[["I'm sleepy.",'\ub098 \uc878\ub824.']]:[['Hi!','\uc548\ub155!'],["I'm happy.",'\ub098\ub294 \uae30\ubed0.'],['I love you.','\uc0ac\ub791\ud574.'],["Let's play!",'\uac19\uc774 \ub180\uc790!'],['Good job!','\uc798\ud588\uc5b4!'],['How are you?','\uae30\ubd84 \uc5b4\ub54c?'],['Thank you!','\uace0\ub9c8\uc6cc!']];
     const ph2=L[Math.floor(Math.random()*L.length)];if(p.st)sayP(ph2[0]);toast(`\ud83d\udde8 ${ph2[0]}  (${ph2[1]})`,1800);if(p.away){p.away=false;save();setTimeout(draw,1100)}if(D.pat<5){D.pat++;p.joy=Math.min(100,p.joy+5);p.bond=Math.min(100,p.bond+1);save();setTimeout(draw,1100)}};
-  const cleanPoop=()=>{const p=CP();if(!p.poop){toast('\uce58\uc6b8 \uac8c \uc5c6\uc5b4\uc694. \uae68\ub057\ud574\uc694! \u2728');return}p.poop--;p.pt=Math.max(p.pt,Date.now()-3*3600000);fxAt('\u2728',2);tone([[900,.06],[1200,.1]]);const D=PD();if(D.poop<4){D.poop++;p.xp+=2}p.bond=Math.min(100,p.bond+2);save();draw()};
+  const cleanPoop=()=>{const p=CP();if(!p.poop){toast('\uce58\uc6b8 \uac8c \uc5c6\uc5b4\uc694. \uae68\ub057\ud574\uc694! \u2728');return}p.poop--;p.pt=Math.max(p.pt,Date.now()-3*3600000);fxAt('\u2728',2);tone([[900,.06],[1200,.1]]);const D=PD();if(D.poop<4){D.poop++;gx(p,2)}p.bond=Math.min(100,p.bond+2);save();draw()};
   const nap=async()=>{if(busy)return;const p=CP(),D=PD(),nt=night();if(p.st===0){toast('\uc54c\uc740 \ub298 \uc790\uace0 \uc788\uc5b4\uc694 \ud83e\udd5a');return}
     if(nt&&p.en>=100){toast('\ud479 \uc790\uc11c \uae30\uc6b4\uc774 \uac00\ub4dd\ud574\uc694! \u26a1');return}
     if(!nt&&p.en>=90){toast('\uae30\uc6b4\uc774 \ub118\uccd0\uc694! \uc544\uc9c1 \uc548 \uc878\ub824\uc694');return}
     if(!nt&&D.nap>=3&&p.en>=50){toast('\uc624\ub298\uc740 \ub0ae\uc7a0\uc744 \ub9ce\uc774 \uc7a4\uc5b4\uc694. \uae30\uc6b4\uc774 \uc544\uc9c1 \uc788\uc5b4\uc694! \ud53c\uace4\ud574\uc9c0\uba74 \ub2e4\uc2dc \uc7ac\uc6cc \uc8fc\uc138\uc694',2400);return}
     busy=true;const dk=el('div',{class:'dark'},'\ud83c\udf19 \ud83d\udca4');room.append(dk);sayP('Good night.');await sleep(1800);dk.remove();p.en=nt?100:Math.min(100,p.en+40);p.away=false;D.nap++;busy=false;save();toast(nt?'\ud479 \uc7a4\uc5b4\uc694! \u26a1 \uae30\uc6b4\uc774 \uac00\ub4dd\ud574\uc694':'\uc798 \uc7a4\uc5b4\uc694! \u26a1 \uae30\uc6b4\uc774 \ub0ac\uc5b4\uc694',1800);draw()};
-  const hospital=async()=>{const p=CP();const ok=await clinic();if(ok){p.sick=false;p.poop=0;p.pt=Date.now();p.full=Math.max(p.full,40);p.clean=Math.max(p.clean,60);p.joy=Math.min(100,p.joy+10);p.bond=Math.min(100,p.bond+3);save();sync({place:'\ub3d9\ubb3c \uce5c\uad6c',step:'\ub3d9\ubb3c \ubcd1\uc6d0 (\ub0b1\ub9d0 3\ubb38\uc81c)',stars:3,sec:0});
+  const hospital=async()=>{const p=CP();const ok=await clinic();if(ok){p.sick=false;p.poop=0;p.pt=Date.now();p.full=Math.max(p.full,40);p.clean=Math.max(p.clean,60);p.joy=Math.min(100,p.joy+10);p.bond=Math.min(100,p.bond+3);save();sync();
       SFX.win();await modal(`<div style="display:flex;justify-content:center">${art(p,110).outerHTML}</div><h2>\ub2e4 \ub098\uc558\uc5b4\uc694!</h2><p style="font-size:18px">\uc758\uc0ac \uc120\uc0dd\ub2d8 ${S.name.replace(/^\d+\ubc88 /,'')}, \uace0\ub9c8\uc6cc\uc694!<br><b class="en">Thank you, doctor!</b></p>`,[['\ub2e4\ud589\uc774\ub2e4!','',1]]);sayP('Thank you, doctor!')}showPetHome()};
   draw();if(CP().away){CP().away=false;save()}
   if(await checkEvo())draw();checkUnlock()}
@@ -6353,8 +6356,8 @@ function clinic(){return new Promise(res=>{ACTIVE=++RUNID;const my=ACTIVE;Snd.st
   const ask=()=>{if(ACTIVE!==my)return res(false);if(qi>=3)return res(true);const s=stageNew();const ans=pool[Math.floor(Math.random()*pool.length)];
     help(s,`\ub0b4\uac00 \uc758\uc0ac \uc120\uc0dd\ub2d8(doctor)! \uc544\ud508 \uce5c\uad6c\uac00 \ub9d0\ud558\ub294 \ub0b1\ub9d0\uc744 \ub4e3\uace0 \uc54c\ub9de\uc740 \uadf8\ub9bc\uc744 \uace8\ub77c \uc8fc\uba74 \ub098\uc544\uc694. (${qi+1}/3)`);
     const box=el('div',{class:'bq'});s.append(box);box.append(el('div',{class:'bqp'},el('div',{style:'font-size:64px'},'\ud83c\udfe5'),earBtn(()=>ans.say())));
-    const os=shuffle([ans,shuffle(pool.filter(x=>x.w!==ans.w))[0]]);const g=el('div',{class:'bopts',style:'grid-template-columns:1fr 1fr'});box.append(g);let wrong=0;
-    os.forEach(o=>{const b=el('button',{class:'bopt'},bpic(o.p,96));b.onclick=async e=>{if(g.classList.contains('cool'))return;if(o===ans){b.classList.add('ok');tone([[660,.12],[880,.2]]);fx('\ud83d\udc8a',e.clientX,e.clientY);addListen();await sleep(700);qi++;ask()}else{wrong++;b.classList.add('no');tone([[220,.25,'square',.08]]);g.classList.add('cool');setTimeout(()=>{b.classList.remove('no');g.classList.remove('cool')},1000);ans.say();if(wrong>=2)[...g.children].forEach((x,j)=>{if(os[j]===ans)x.classList.add('glow')})}};g.append(b)});
+    const N=Math.max(2,Math.min(4,+CF2().clinicN||4));const dd=[...new Map(pool.filter(x=>x.w!==ans.w).map(x=>[x.w,x])).values()];const os=shuffle([ans,...shuffle(dd).slice(0,N-1)]);const g=el('div',{class:'bopts',style:'grid-template-columns:1fr 1fr'});box.append(g);let wrong=0,lock=false;
+    os.forEach(o=>{const b=el('button',{class:'bopt'},bpic(o.p,N>2?80:96));b.onclick=async e=>{if(lock||g.classList.contains('cool'))return;if(o===ans){lock=true;b.classList.add('ok');tone([[660,.12],[880,.2]]);fx('\ud83d\udc8a',e.clientX,e.clientY);addListen();await sleep(700);qi++;ask()}else{wrong++;b.classList.add('no');tone([[220,.25,'square',.08]]);g.classList.add('cool');setTimeout(()=>{b.classList.remove('no');g.classList.remove('cool')},1000);ans.say();if(wrong>=2)[...g.children].forEach((x,j)=>{if(os[j]===ans)x.classList.add('glow')})}};g.append(b)});
     setTimeout(()=>{if(ACTIVE===my)ans.say()},350)};ask()})}
 
 /* ---------- \ud83d\udc3e \ub0b4 \ub3d9\ubb3c \uce5c\uad6c ---------- */
@@ -6797,7 +6800,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.07';window.APPV=APPV;
+const APPV='2026.12.24';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7284,7 +7287,7 @@ window.isGuest=()=>/^\uc190\ub2d8/.test(String(S.name||''));
 const _sync=sync;sync=function(ev){if(window.isGuest())return;return _sync(ev)};
 async function teacherEnter(name,pin){const nm='0\ubc88 '+name.replace(/\s+/g,'');if(!GAS){window.PW='';login(nm);return}
   const r=await call('teacherCheck',pin);if(!r||!r.ok){SFX.no();toast('\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc544\uc694');return}TPIN=pin;try{sessionStorage.setItem('momo_tname',name)}catch(e){}window.PW='';login(nm)}
-window.APPN='20';
+window.APPN='21';
 window.VERTXT=()=>'v'+(window.APPV||'')+(/^\d+$/.test(APPN)?' \u00b7 \uc571 '+APPN:'');
 document.head.append(el('style',{},'.verpill{position:fixed;top:6px;right:8px;z-index:30;font-size:12px;font-weight:800;color:#fff;background:#0005;border-radius:12px;padding:3px 9px;pointer-events:none;letter-spacing:.2px}.gpanel .gver{font-size:12px;color:#8592a6;text-align:center;margin-top:6px}'));
 showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.querySelectorAll('.overlay,.gpanel,.moresheet,.moreov,.utip,.giftbal,.goldmomo,.toast,.inbsheet').forEach(x=>x.remove());$('#top').style.display='none';const m=$('#main');m.innerHTML='';
@@ -8149,6 +8152,23 @@ const _dTS=drawT;drawT=function(s,my){_dTS(s,my);const box=s.querySelector('.car
     el('div',{class:'trow'},el('div',{class:'tl'},'\ub2e4\uc2dc \ubcf4\uae30'),el('button',{class:'tab'+(c.examRe!==false?' on':''),style:'font-size:16px',onclick:()=>save({examRe:true})},'\ud5c8\uc6a9'),el('button',{class:'tab'+(c.examRe===false?' on':''),style:'font-size:16px',onclick:()=>save({examRe:false})},'\ud55c \ubc88\ub9cc')),
     el('small',{style:'display:block;margin-top:2px'},'\ubcfc \ub54c\ub9c8\ub2e4 \uc810\uc218\uc640 \uac78\ub9b0 \uc2dc\uac04\uc774 \ubaa8\ub450 \uae30\ub85d\ub418\uace0, \ucd5c\uace0 \uc810\uc218\ub294 \ub530\ub85c \ub0a8\uc544\uc694.'));
   box.prepend(sec)};
+const _dTP=drawT;drawT=function(s,my){_dTP(s,my);const box=s.querySelector('.card');if(!box||!TPIN||TTAB!=='set'||typeof TDATA==='undefined'||!TDATA||!TDATA.cfg)return;const c=TDATA.cfg;
+  const save=async x=>{const r=await tCall('adminSet',TPIN,x);if(r&&r.ok){TDATA.cfg=r.cfg;CFG=r.cfg;SFX.win();toast('\uc800\uc7a5\ud588\uc5b4\uc694. \ud559\uc0dd \ud654\uba74\uc5d0\ub294 \ub2e4\uc2dc \ub4e4\uc5b4\uc624\uba74 \ubc14\ub00c\uc5b4\uc694',3000);drawT(s,my)}else toast('\uc800\uc7a5\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc7a0\uc2dc \ub4a4 \ub2e4\uc2dc \ub20c\ub7ec \uc8fc\uc138\uc694',3500)};
+  const sec=el('div',{class:'achi',style:'display:block;border-color:#ffd43b;background:#fff9db;margin-top:14px'},el('div',{style:'font-weight:900;font-size:18px;margin-bottom:2px'},'\ud83d\udc3e \ubaa8\ubaa8 \ud0a4\uc6b0\uae30 \u00b7 \ud669\uae08 \ubaa8\ubaa8'),el('small',{style:'display:block;margin-bottom:8px'},'\uc6b0\ub9ac \ubc18\uc5d0\ub9cc \uc801\uc6a9\ub3fc\uc694. \uc5b8\uc81c\ub4e0 \ubc14\uafc0 \uc218 \uc788\uc5b4\uc694.'));
+  const two=(label,key,on,a,b,help)=>[el('div',{class:'trow'},el('div',{class:'tl'},label),el('button',{class:'tab'+(on?' on':''),style:'font-size:16px',onclick:()=>save({[key]:true})},a),el('button',{class:'tab'+(!on?' on':''),style:'font-size:16px',onclick:()=>save({[key]:false})},b)),el('small',{style:'display:block;margin:2px 0 8px'},help)];
+  const numRow=(label,key,val,unit,help,lo,hi)=>{const i=el('input',{type:'number',value:val,style:'width:90px;font-size:17px;padding:6px;text-align:center'});
+    return [el('div',{class:'trow',style:'flex-wrap:wrap;gap:6px'},el('div',{class:'tl'},label),i,el('span',{},unit),el('button',{class:'tab on',style:'font-size:16px',onclick:()=>{const v=parseInt(i.value,10);if(isNaN(v)||v<lo||v>hi){toast(lo+'~'+hi+' \uc0ac\uc774 \uc22b\uc790\ub85c \uc368 \uc8fc\uc138\uc694');return}save({[key]:v})}},'\uc800\uc7a5')),el('small',{style:'display:block;margin:2px 0 8px'},help)]};
+  const d=(k,v)=>c[k]!=null?c[k]:v;
+  sec.append(...two('\ud669\uae08 \ubaa8\ubaa8','gmOn',c.gmOn!==false,'\ucf1c\uae30','\ub044\uae30','\ubb38\uc81c\ub97c \ub9de\ud788\uace0 \uacb0\uacfc \ucc3d\uc774 \ub730 \ub54c \uac00\ub054 \ub098\uc640\uc694. \ubb38\uc81c \ud478\ub294 \ud654\uba74\uc5d0\ub294 \ub098\uc624\uc9c0 \uc54a\uc544\uc694.'),
+    ...numRow('\ud669\uae08 \ubaa8\ubaa8 \ud655\ub960','gmP',d('gmP',5),'%','\uc815\ub2f5 \ud55c \ubc88\ub9c8\ub2e4 \ub098\uc62c \ud655\ub960\uc774\uc5d0\uc694.',0,100),
+    ...numRow('\ud669\uae08 \ubaa8\ubaa8 \ucf54\uc778','gmCoin',d('gmCoin',30),'\ucf54\uc778','\uc7a1\uc73c\uba74 \uc8fc\ub294 \ucf54\uc778\uc774\uc5d0\uc694.',0,1000),
+    ...numRow('\ud669\uae08 \ubaa8\ubaa8 \ud558\ub8e8','gmMax',d('gmMax',3),'\ubc88','\ud558\ub8e8\uc5d0 \uc7a1\uc744 \uc218 \uc788\ub294 \ud69f\uc218\uc608\uc694.',0,20),
+    ...two('\ubc29\ud559\uc5d0 \uc26c\uae30','petVac',c.petVac!==false,'\ucf1c\uae30','\ub044\uae30','\ubc29\ud559 \uae30\uac04(\uc704 \ub0a0\uc9dc)\uc5d0\ub294 \ub3d9\ubb3c \uce5c\uad6c\uac00 \ubc30\uace0\ud30c\uc9c0\uac70\ub098 \uc544\ud504\uc9c0 \uc54a\uc544\uc694.'),
+    ...numRow('\ubcd1\uc6d0 \uadf8\ub9bc \uc218','clinicN',d('clinicN',4),'\uac1c','\ubcd1\uc6d0 \ubb38\uc81c\uc5d0\uc11c \uace0\ub97c \uadf8\ub9bc \uc218\uc608\uc694(2~4).',2,4),
+    ...numRow('\uc804\uc124\uae4c\uc9c0 \uacbd\ud5d8\uce58','petMax',d('petMax',1200),'\uc810','\ud074\uc218\ub85d \ucc9c\ucc9c\ud788 \uc790\ub77c\uc694. \ub2e8\uacc4\ub294 \uc774 \uc22b\uc790\uc5d0 \ub9de\ucdb0 \ub098\ub220\uc838\uc694.',100,20000),
+    ...numRow('\ud558\ub8e8 \uc131\uc7a5','petXpDay',d('petXpDay',40),'\uc810','\ud558\ub8e8\uc5d0 \uc313\uc744 \uc218 \uc788\ub294 \uacbd\ud5d8\uce58\uc608\uc694. \ub118\uc73c\uba74 \ub3cc\ubcf4\uae30\ub9cc \ub418\uace0 \uc790\ub77c\uc9c0\ub294 \uc54a\uc544\uc694.',1,1000),
+    ...numRow('\uc790\ub784 \ub54c \uc120\ubb3c','evoCoin',d('evoCoin',20),'\ucf54\uc778','\ub2e8\uacc4 \u00d7 \uc774 \uc22b\uc790\ub9cc\ud07c \uc918\uc694(\uc608: 20\uc774\uba74 3\ub2e8\uacc4\uc5d0 60\ucf54\uc778).',0,1000));
+  const f0=[...box.querySelectorAll('.achi')].find(x=>x.textContent.includes('\ud83d\udd27'));f0?f0.after(sec):box.prepend(sec)};
 Object.assign(window.G||{},{showVacCal,vacRun,showPlay,showMap,showShop,fixLessons,shopIds:()=>SHOP.map(x=>x[0])});
 })();
 
@@ -8250,7 +8270,7 @@ function showExamHome(n){n=n||(window.UNITS_UI&&UNITS_UI.cur());BACK=[showMap,'\
 /* ---------- \ud559\uc0dd: \ubb38\uc81c \ud480\uae30 ---------- */
 function runExam(n){const E=EX[n];const QUIT=()=>{BACK=[async()=>{const my0=ACTIVE;if(await modal('<h2>\ud3c9\uac00\ub97c \uadf8\ub9cc\ub458\uae4c\uc694?</h2><p style="font-size:17px">\uc9c0\uae08\uae4c\uc9c0 \ud47c \uac83\uc740 \uae30\ub85d\ub418\uc9c0 \uc54a\uc544\uc694.</p>',[['\uacc4\uc18d \ud480\uae30','gray',0],['\uadf8\ub9cc\ub450\uae30','',1]]))showExamHome(n);else if(ACTIVE===my0){}},'\uadf8\ub9cc\ub450\uae30'];};QUIT();TB_STEP=false;ACTIVE=++RUNID;const my=ACTIVE;Snd.stop();
   const t0=Date.now(),ans=Array(10).fill(null);let i=0;
-  const next=()=>{if(ACTIVE!==my)return;i++;if(i>=10)finish();else ask()};
+  const next=()=>{if(ACTIVE!==my||i>=10)return;i++;if(i>=10)finish();else ask()};
   const ask=()=>{if(ACTIVE!==my)return;const q=E.q[i];QUIT();TB_STEP=false;topBar('\ud83d\udcdd Lesson '+n,el('span',{class:'chip'},`${i+1} / 10`));const s=stageNew();
     const w=el('div',{class:'card exq',style:'width:100%;max-width:'+(PORT?'680px':'860px')+';margin:0 auto;display:flex;flex-direction:column;gap:8px'});s.append(w);
     w.append(el('div',{style:'font-size:14px;font-weight:800;color:#1971c2'},i<4?'\u2160. \ub4e3\uae30':`\u2161. \uc77d\uae30\uc640 \uc4f0\uae30 \u00b7 ${AREA[i]}`),el('div',{style:'font-size:19px;font-weight:900;line-height:1.45'},`${i+1}. ${q.q}`));
@@ -8271,7 +8291,7 @@ function runExam(n){const E=EX[n];const QUIT=()=>{BACK=[async()=>{const my0=ACTI
         cards.querySelectorAll('button').forEach(b=>{const used=q.k==='ord'?fill.filter(x=>x===b.dataset.w).length>=q.w.filter(x=>x===b.dataset.w).length:fill.includes(b.dataset.w);b.disabled=used;b.style.opacity=used?.35:1});
         done.disabled=fill.length<need;done.style.opacity=fill.length<need?.5:1};
       const pool=q.k==='ord'?q.w:q.b;pool.forEach(x=>cards.append(el('button',{class:'tab en','data-w':x,style:'font-size:20px;padding:10px 16px;border-radius:12px;background:#fff;border:2px solid #74c0fc',onclick:()=>{if(fill.length>=need)return;fill.push(x);SFX.click();draw()}},x)));
-      const undo=el('button',{class:'big gray',onclick:()=>{fill.pop();draw()}},'\u21a9 \uc9c0\uc6b0\uae30'),done=el('button',{class:'big blue',onclick:()=>{if(fill.length<need)return;ans[i]=fill.slice();next()}},'\ub2e4\uc74c \u25b6');
+      const undo=el('button',{class:'big gray',onclick:()=>{fill.pop();draw()}},'\u21a9 \uc9c0\uc6b0\uae30'),done=el('button',{class:'big blue',onclick:()=>{if(fill.length<need||ans[i]!=null||!done.isConnected)return;ans[i]=fill.slice();next()}},'\ub2e4\uc74c \u25b6');
       ctr.append(undo,done);
       if(q.k==='ord')w.append(el('div',{style:'font-size:18px'},el('b',{},'\uc6b0\ub9ac\ub9d0: '),q.ko));
       if(q.p)w.append(el('div',{style:'display:flex;justify-content:center'},el('img',{src:I(q.p),style:`height:${PORT?'16vh':'min(20vh,140px)'};max-width:90%;object-fit:contain`})));
@@ -8355,6 +8375,13 @@ loadParts=async function(){const ver=window.ASSET_VER||'';const m=$('#main');
   const all=parts.join('');const o=JSON.parse(all);Object.assign(IMG,o.IMG);Object.assign(AUD,o.AUD);if(ver)cachePut(ver,all)};
 })();
 
+/* \uc5f0\ud0c0 \ub9c9\uae30: \uac19\uc740 \ubc84\ud2bc\uc744 0.3\ucd08 \uc548\uc5d0 \ub2e4\uc2dc \ub204\ub974\uac70\ub098, \ub9c9 \ub098\ud0c0\ub09c \ubc84\ud2bc(0.25\ucd08 \uc548)\uc744 \ub204\ub974\uba74 \ubb34\uc2dc\ud574\uc694 */
+(function(){const born=new WeakMap(),last=new WeakMap();
+  try{new MutationObserver(ms=>{const t=performance.now();for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)born.set(n,t)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  const bornAt=x=>{let t=0;while(x&&x!==document.body){const b=born.get(x);if(b>t)t=b;x=x.parentNode}return t};
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target&&e.target.closest&&e.target.closest('button,.opt,.bopt,.giftbal,.goldmomo,.guest');if(!b)return;
+    if(b.closest('.hole,.fish,.moles,.pwpad,.lgrid,.tiles,input,textarea'))return;const st=b.closest('.stage');if(st&&st.querySelector('.lyric'))return;
+    const now=performance.now();if(now-(last.get(b)||-1e9)<300||now-bornAt(b)<250){e.stopImmediatePropagation();e.preventDefault();return}last.set(b,now)},true)})();
 loadAssets().then(boot).catch(()=>{});
 })();
 </script>

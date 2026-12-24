@@ -644,9 +644,22 @@ function cfgSheet_() {
     sh.getRange(from, 2, 37 - from, 1).setNumberFormat('@');
     sh.getRange(from, 1, 37 - from, 3).setValues(add.slice(from - 34));
   }
+  if (sh.getLastRow() < 45) {  // 모모 키우기·황금 모모 (게임 안 선생님 화면 → ⚙ 설정에서 바꿔요)
+    const add = [['황금 모모', '켜기', '「끄기」로 바꾸면 황금 모모가 나오지 않아요. 문제 푸는 화면에는 원래 나오지 않아요.'],
+      ['황금 모모 확률 (%)', 5, '정답 한 번마다 나올 확률이에요. 결과 창이 뜰 때 나와요.'],
+      ['황금 모모 코인', 30, '황금 모모를 잡으면 주는 코인이에요.'],
+      ['황금 모모 하루 횟수', 3, '하루에 잡을 수 있는 횟수예요.'],
+      ['방학에 동물 친구 쉬기', '켜기', '방학 기간에는 동물 친구가 배고파지거나 아프지 않아요.'],
+      ['병원 그림 수 (2~4)', 4, '동물 병원 문제에서 고를 그림 수예요.'],
+      ['전설까지 경험치', 1200, '클수록 동물 친구가 천천히 자라요.'],
+      ['하루 성장 경험치', 40, '하루에 쌓을 수 있는 경험치예요. 넘으면 돌보기만 되고 자라지는 않아요.'],
+      ['자랄 때 선물 (코인)', 20, '단계 × 이 숫자만큼 줘요. 20이면 3단계가 될 때 60코인이에요.']];
+    const from = Math.max(37, sh.getLastRow() + 1);
+    sh.getRange(from, 1, 46 - from, 3).setValues(add.slice(from - 37));
+  }
   return sh;
 }
-const APPV = '2026.12.07';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.24';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -654,7 +667,7 @@ function getConfig() {
 function cfgDrop_() { try { CacheService.getScriptCache().remove('cfg_' + (CLS || 'main')); } catch (e) {} }
 function getConfigRaw_() {
   const sh = cfgSheet_();
-  const v = sh.getRange(2, 2, 35, 1).getValues();
+  const v = sh.getRange(2, 2, 44, 1).getValues();
   const dt = x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x || '').trim();
   const op = x => Math.max(1, Math.min(6, parseInt(x, 10) || 6)), on = x => !/끄|아니|off|no|x/i.test(String(x)), num = (x, d, lo, hi) => { const n = parseInt(x, 10); return isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); };
   return { appv: APPV, open: op(v[0][0]), open12: op(v[4][0]), open9: op(v[5][0]), open10: op(v[6][0]), rank: !/아니|no|x/i.test(String(v[1][0])), goal: Number(v[2][0]) || 3000,
@@ -663,7 +676,9 @@ function getConfigRaw_() {
     exam: (() => { const x = String(v[21][0] || '').trim(); if (!x) return [7, 8, 9, 10, 11, 12]; return x.split(/[^0-9]+/).map(Number).filter(n => n >= 7 && n <= 12); })(),
     examRe: on(v[22][0]), pwReq: String(v[23][0] || '').trim() === '필수', abc: on(v[24][0]),
     shop: on(v[25][0]), gachaOn: on(v[26][0]), gacha: num(v[27][0], 120, 1, 99999), shopPct: num(v[28][0], 100, 10, 1000), exCoin: num(v[29][0], 15, 0, 1000), vacCoin: num(v[30][0], 10, 0, 1000), vacBonus: num(v[31][0], 5, 0, 1000),
-    wordPick: on(v[32][0]), wordWrong: on(v[33][0]), wordUnits: (() => { const x = String(v[34][0] || '').trim(); const A = [7, 8, 4, 9, 10, 5, 11, 12, 6]; if (!x) return A; const L = x.split(/[^0-9]+/).map(Number).filter(n => A.indexOf(n) >= 0); return L.length ? L : A; })() };
+    wordPick: on(v[32][0]), wordWrong: on(v[33][0]), wordUnits: (() => { const x = String(v[34][0] || '').trim(); const A = [7, 8, 4, 9, 10, 5, 11, 12, 6]; if (!x) return A; const L = x.split(/[^0-9]+/).map(Number).filter(n => A.indexOf(n) >= 0); return L.length ? L : A; })(),
+    gmOn: on(v[35][0]), gmP: num(v[36][0], 5, 0, 100), gmCoin: num(v[37][0], 30, 0, 1000), gmMax: num(v[38][0], 3, 0, 20), petVac: on(v[39][0]),
+    clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000) };
 }
 /* 선생님 확인: 게임은 「이름|비밀번호」를 보내요. 이름은 그 반 담임 선생님 이름(설정 탭 19번째 줄)과 같아야 해요.
  * 첫 줄 반(4학년 2반) 담임은 자기 비밀번호로 모든 반을 볼 수 있고, 다른 반 담임은 자기 반만 볼 수 있어요. */
@@ -753,6 +768,7 @@ function adminSet(pin, c) {
   if (c && Array.isArray(c.exam)) { const ex = c.exam.map(Number).filter(n => n >= 7 && n <= 12).sort((a, b) => a - b); sh.getRange(23, 2).setNumberFormat('@').setValue(ex.length ? ex.join(',') : '닫힘'); }
   if (c && typeof c.pwReq === 'boolean') sh.getRange(25, 2).setValue(c.pwReq ? '필수' : '선택');
   B('abc', 26); B('shop', 27); B('gachaOn', 28); N('gacha', 29, 1, 99999); N('shopPct', 30, 10, 1000); N('exCoin', 31, 0, 1000); N('vacCoin', 32, 0, 1000); N('vacBonus', 33, 0, 1000); B('wordPick', 34); B('wordWrong', 35);
+  B('gmOn', 37); N('gmP', 38, 0, 100); N('gmCoin', 39, 0, 1000); N('gmMax', 40, 0, 20); B('petVac', 41); N('clinicN', 42, 2, 4); N('petMax', 43, 100, 20000); N('petXpDay', 44, 1, 1000); N('evoCoin', 45, 0, 1000);
   if (c && Array.isArray(c.wordUnits)) sh.getRange(36, 2).setNumberFormat('@').setValue(c.wordUnits.map(Number).filter(n => [4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n) >= 0).join(','));
   cfgDrop_();
   return { ok: true, cfg: getConfig() };
