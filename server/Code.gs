@@ -10,7 +10,7 @@ const GAME_FILE = '모모의영어마을_Lesson11-12.html';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
+  const M = { wvSum: wvSum, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
     adminDelete: adminDelete, adminResetAll: adminResetAll, adminPin: adminPin, adminTeachers: adminTeachers, adminGuard: adminGuard, adminRestore: adminRestore, adminReport: adminReport, adminExam: adminExam, adminExport: adminExport, adminImport: adminImport, getAssetPart: getAssetPart, getClasses: getClasses, teacherCheck: teacherCheck, adminClasses: adminClasses, getTexts: getTexts, adminTextSet: adminTextSet, getPosts: getPosts, postBoard: postBoard, likePost: likePost, adminPostDel: adminPostDel, adminBoardOpen: adminBoardOpen, adminStudent: adminStudent, adminWeek: adminWeek, hasPw: hasPw, pwCheck: pwCheck, getGifts: getGifts, adminGiftSend: adminGiftSend, adminGiftList: adminGiftList, setMyPw: setMyPw, adminPwList: adminPwList, adminPwSet: adminPwSet };
   if (!M[fn]) throw new Error('없는 기능이에요');
   CLS = clsKey_(cls);
@@ -666,9 +666,21 @@ function cfgSheet_() {
     const from = Math.max(46, sh.getLastRow() + 1);
     sh.getRange(from, 1, 51 - from, 3).setValues(add.slice(from - 46));
   }
+  if (sh.getLastRow() < 57) {  // 겨울방학 특집 (게임 안 선생님 화면 → ⚙ 설정에서 바꿔요)
+    const add = [['겨울 특집', '켜기', '방학 기간에 「눈 내리는 모모 섬」이 열려요. 「끄기」로 바꾸면 사라져요.'],
+      ['특집 듣기·낱말 문제 수', 5, '하루 할 일의 문제 수예요.'],
+      ['특집 따라 말하기 수', 3, '하루 할 일의 말하기 수예요.'],
+      ['눈꽃 도장 코인', 20, '하루 할 일을 다 하면 주는 코인이에요.'],
+      ['반 눈사람 목표', 1000, '우리 반이 함께 맞힐 문제 수예요.'],
+      ['눈사람 완성 코인', 100, '눈사람이 완성되면 참여한 학생에게 한 번 줘요.'],
+      ['개학 선물 도장 수', '5,12,20,30', '선물 4개를 받는 데 필요한 도장 수예요.']];
+    const from = Math.max(51, sh.getLastRow() + 1);
+    sh.getRange(from, 1, 58 - from, 3).setValues(add.slice(from - 51));
+    sh.getRange(57, 2).setNumberFormat('@').setValue('5,12,20,30');
+  }
   return sh;
 }
-const APPV = '2026.12.26';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.26-2';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -676,7 +688,7 @@ function getConfig() {
 function cfgDrop_() { try { CacheService.getScriptCache().remove('cfg_' + (CLS || 'main')); } catch (e) {} }
 function getConfigRaw_() {
   const sh = cfgSheet_();
-  const v = sh.getRange(2, 2, 49, 1).getValues();
+  const v = sh.getRange(2, 2, 56, 1).getValues();
   const dt = x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x || '').trim();
   const op = x => Math.max(1, Math.min(6, parseInt(x, 10) || 6)), on = x => !/끄|아니|off|no|x/i.test(String(x)), num = (x, d, lo, hi) => { const n = parseInt(x, 10); return isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); };
   return { appv: APPV, open: op(v[0][0]), open12: op(v[4][0]), open9: op(v[5][0]), open10: op(v[6][0]), rank: !/아니|no|x/i.test(String(v[1][0])), goal: Number(v[2][0]) || 3000,
@@ -688,7 +700,8 @@ function getConfigRaw_() {
     wordPick: on(v[32][0]), wordWrong: on(v[33][0]), wordUnits: (() => { const x = String(v[34][0] || '').trim(); const A = [7, 8, 4, 9, 10, 5, 11, 12, 6]; if (!x) return A; const L = x.split(/[^0-9]+/).map(Number).filter(n => A.indexOf(n) >= 0); return L.length ? L : A; })(),
     gmOn: on(v[35][0]), gmP: num(v[36][0], 5, 0, 100), gmCoin: num(v[37][0], 30, 0, 1000), gmMax: num(v[38][0], 3, 0, 20), petVac: on(v[39][0]),
     clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000),
-    monOn: on(v[44][0]), monMax: num(v[45][0], 5, 1, 50), monRare: num(v[46][0], 10, 0, 100), rcOn: on(v[47][0]), rcN: num(v[48][0], 10, 5, 20) };
+    monOn: on(v[44][0]), monMax: num(v[45][0], 5, 1, 50), monRare: num(v[46][0], 10, 0, 100), rcOn: on(v[47][0]), rcN: num(v[48][0], 10, 5, 20),
+    wvOn: on(v[49][0]), wvQ: num(v[50][0], 5, 1, 15), wvSay: num(v[51][0], 3, 1, 10), wvCoin: num(v[52][0], 20, 0, 200), wvGoal: num(v[53][0], 1000, 50, 20000), wvCls: num(v[54][0], 100, 0, 1000), wvGift: String(v[55][0] || '').trim() || '5,12,20,30' };
 }
 /* 선생님 확인: 게임은 「이름|비밀번호」를 보내요. 이름은 그 반 담임 선생님 이름(설정 탭 19번째 줄)과 같아야 해요.
  * 첫 줄 반(4학년 2반) 담임은 자기 비밀번호로 모든 반을 볼 수 있고, 다른 반 담임은 자기 반만 볼 수 있어요. */
@@ -761,6 +774,20 @@ function adminWeek(pin) {
   }
   return { ok: true, days: days, rows: Object.keys(R).map(k => R[k]) };
 }
+/* 우리 반 눈사람: 이번 겨울방학에 반 친구들이 맞힌 문제 수 (1분 동안 기억) */
+function wvSum() {
+  const k = getConfig().vacFrom, ck = 'wv_' + (CLS || 'main') + '_' + k, cache = CacheService.getScriptCache();
+  try { const c = cache.get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const out = { k: k, sum: 0, me: {} };
+  const st = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)'));
+  if (st && st.getLastRow() > 1) st.getRange(2, 1, st.getLastRow() - 1, st.getLastColumn()).getValues().forEach(r => {
+    const name = String(r[0] || '').replace(/^'/, ''); if (!name || /^0번 /.test(name)) return;
+    let S; try { S = JSON.parse(r.slice(2).map(x => String(x || '')).join('')); } catch (e) { return; }
+    if (!S || S.reset || !S.wv || S.wv.k !== k) return; const n = Math.max(0, Math.min(10000, parseInt(S.wv.n, 10) || 0));
+    out.sum += n; out.me[name] = n; });
+  try { cache.put(ck, JSON.stringify(out), 60); } catch (e) {}
+  return out;
+}
 function adminSet(pin, c) {
   if (!pinOk_(pin)) return { ok: false };
   const sh = cfgSheet_();
@@ -780,6 +807,8 @@ function adminSet(pin, c) {
   B('abc', 26); B('shop', 27); B('gachaOn', 28); N('gacha', 29, 1, 99999); N('shopPct', 30, 10, 1000); N('exCoin', 31, 0, 1000); N('vacCoin', 32, 0, 1000); N('vacBonus', 33, 0, 1000); B('wordPick', 34); B('wordWrong', 35);
   B('gmOn', 37); N('gmP', 38, 0, 100); N('gmCoin', 39, 0, 1000); N('gmMax', 40, 0, 20); B('petVac', 41); N('clinicN', 42, 2, 4); N('petMax', 43, 100, 20000); N('petXpDay', 44, 1, 1000); N('evoCoin', 45, 0, 1000);
   B('monOn', 46); N('monMax', 47, 1, 50); N('monRare', 48, 0, 100); B('rcOn', 49); N('rcN', 50, 5, 20);
+  B('wvOn', 51); N('wvQ', 52, 1, 15); N('wvSay', 53, 1, 10); N('wvCoin', 54, 0, 200); N('wvGoal', 55, 50, 20000); N('wvCls', 56, 0, 1000);
+  if (c && typeof c.wvGift === 'string' && /^\d+(,\d+){3}$/.test(c.wvGift)) sh.getRange(57, 2).setNumberFormat('@').setValue(c.wvGift);
   if (c && Array.isArray(c.wordUnits)) sh.getRange(36, 2).setNumberFormat('@').setValue(c.wordUnits.map(Number).filter(n => [4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n) >= 0).join(','));
   cfgDrop_();
   return { ok: true, cfg: getConfig() };
@@ -988,6 +1017,7 @@ var MOMO_MERGE = (function () {
       else if (PERIOD[k]) m[k] = period(x, y);
       else if (LONGER[k] && isO(x) && isO(y)) m[k] = longer(x, y);
       else if (k === 'rc' && isO(x) && isO(y)) { var r = cp(x); for (var q in y) if (!r[q] || (y[q] && y[q][y[q].length - 1] < r[q][r[q].length - 1])) r[q] = cp(y[q]); m[k] = r; }
+      else if (k === 'wv' && isO(x) && isO(y)) { if (x.k !== y.k) m[k] = cp(x.k > y.k ? x : y); else { var w = cp(x.d >= y.d ? x : y); w.st = {}; w.g = {}; var q; for (q in x.st) w.st[q] = 1; for (q in y.st) w.st[q] = 1; w.n = Math.max(x.n || 0, y.n || 0); w.cg = Math.max(x.cg || 0, y.cg || 0); if (x.d === y.d) { w.t = [0, 1, 2].map(function (i) { return (x.t && x.t[i]) || (y.t && y.t[i]) ? 1 : 0; }); w.dn = Math.max(x.dn || 0, y.dn || 0); } m[k] = w; } }
       else if (k === 'mday' && isO(x) && isO(y)) m[k] = x.d === y.d ? { d: x.d, n: Math.max(x.n || 0, y.n || 0) } : cp((b.ts || 0) >= (a.ts || 0) ? b.mday : a.mday);
       else if (k === 'pets' && isO(x) && isO(y)) m[k] = pets(x, y, bN);
       else if (/^ls\d+$/.test(k) && isO(x) && isO(y)) m[k] = lsMerge(x, y, bN);
