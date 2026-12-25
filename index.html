@@ -5204,6 +5204,7 @@ function clockSVG(h,m){const t=h+':'+String(m).padStart(2,'0');return svgURL(`<s
 const TIMES=[[10,30],[10,50],[11,0],[11,10],[11,20],[11,30],[11,40],[11,50],[12,0],[12,10],[12,20],[12,30],[12,40],[12,50],[7,20],[7,30],[7,40],[8,10],[8,20],[8,30],[8,40],[8,50],[9,40],[3,20],[3,40],[6,10],[6,40],[6,50],[10,10],[9,30],[2,20],[4,30],[3,14],[7,13],[9,14],[4,40],[8,2],[1,30],[5,50],[2,50]];
 TIMES.forEach(([h,m])=>{IMG['n10_c'+h+String(m).padStart(2,'0')]=clockSVG(h,m)});
 const ck=(h,m)=>{const k='n10_c'+h+String(m).padStart(2,'0');if(!IMG[k])IMG[k]=clockSVG(h,m);return k};
+IMG.n8_o_eraser2=svgURL('<svg xmlns="http:\/\/www.w3.org/2000/svg" viewBox="0 0 200 150"><rect width="200" height="150" fill="#8a6344"/><rect width="200" height="12" fill="#b98a63"/><path d="M0 150V12l20 14v92L0 150z M200 150V12l-20 14v92l20 32z" fill="#76533a"/><rect y="118" width="200" height="32" fill="#a3764f"/><g transform="rotate(-6 100 92)"><ellipse cx="100" cy="124" rx="66" ry="7" fill="#000" opacity=".2"/><rect x="48" y="66" width="104" height="54" rx="10" fill="#fdfcf7" stroke="#3b3b3b" stroke-width="3"/><rect x="80" y="66" width="72" height="54" fill="#3f8fe0" stroke="#3b3b3b" stroke-width="3"/><rect x="92" y="84" width="48" height="18" rx="4" fill="#ffffff"/><path d="M36 68 Q56 62 62 42 H138 Q144 62 164 68 Q100 60 36 68z" fill="#2b5f9e" stroke="#1d3f6b" stroke-width="3" stroke-linejoin="round"/><path d="M76 43L70 63 M92 43l-3 20 M108 43l3 20 M124 43l6 20" stroke="#8fc0f0" stroke-width="3" fill="none"/><rect x="58" y="36" width="84" height="8" rx="4" fill="#1d3f6b"/></g><\/svg>');
 IMG.n9_yes=svgURL('<svg xmlns="http:\/\/www.w3.org/2000/svg" viewBox="0 0 200 160"><circle cx="100" cy="72" r="54" fill="none" stroke="#2f9e44" stroke-width="18"/><text x="100" y="152" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#2f9e44">Yes, it is.</text></svg>');
 IMG.n9_no=svgURL('<svg xmlns="http:\/\/www.w3.org/2000/svg" viewBox="0 0 200 160"><path d="M55 25 L145 115 M145 25 L55 115" stroke="#e03131" stroke-width="20" stroke-linecap="round"/><text x="100" y="152" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#e03131">No, it isn\u2019t.</text></svg>');
 const COL={red:'#fa5252',blue:'#339af0',yellow:'#fcc419',green:'#40c057',pink:'#f783ac',brown:'#a0522d',gray:'#868e96',black:'#343a40',white:'#ffffff'};
@@ -5723,7 +5724,7 @@ const L8D={act:ACT8,stk:['n8_ft1b','n8_ft2a','n8_shop','n8_rt1','n8_ch_red','n8_
     intro:'\uce5c\uad6c\ub4e4\uc774 \uae30\uc99d\ud55c \ubb3c\uac74\uc744 \ud30c\ub294 \uac00\uac8c\uc5d0 \uc654\uc5b4\uc694. \ubb34\uc5c7\uc744 \uc0ac\ub294\uc9c0 \uc798 \ub4e4\uc5b4 \ubcf4\uc138\uc694!'},
    {type:'quiz',title:'\ub0b4\uc6a9 \ud655\uc778',qs:[{say:'Kate\uac00 \uc0ac\uace0 \uc2f6\uc740 \ubb3c\uac74\uc740 \ubb34\uc5c7\uc778\uac00\uc694?',clips:['n8_05_1','n8_05_2','n8_05_3'],opts:[{img:'n8_o_skirt'},{img:'n8_o_doll'},{img:'n8_o_fan'}],ans:1},
      {say:'\uc778\ud615\uc740 \uc5bc\ub9c8\uc778\uac00\uc694?',clips:['n8_05_5','n8_05_6'],opts:[{img:pk(4000)},{img:pk(400)},{img:pk(5000)}],ans:0},
-     {say:'\uc900\uc624\uac00 Sam\uc5d0\uac8c \uc900 \uc120\ubb3c\uc740 \ubb34\uc5c7\uc778\uac00\uc694?',clips:['n8_05_8','n8_05_12'],opts:[{img:'n8_o_pencil'},{img:'n8_o_comic'},{img:'n8_o_eraser'}],ans:2}]},
+     {say:'\uc900\uc624\uac00 Sam\uc5d0\uac8c \uc900 \uc120\ubb3c\uc740 \ubb34\uc5c7\uc778\uac00\uc694?',clips:['n8_05_8','n8_05_12'],opts:[{img:'n8_o_pencil'},{img:'n8_o_comic'},{img:'n8_o_eraser2'}],ans:2}]},
    {type:'watch',title:'Talk Like This \u2460',scene:'n8_tlt1',lines:['n8_061_1','n8_061_2'],intro:'Paul\uc774 \ubb38\uad6c\uc810\uc5d0\uc11c \ubd80\ucc44 \uac00\uaca9\uc744 \ubb3c\uc5b4\uc694.'},
    {type:'watch',title:'Talk Like This \u2461',scene:'n8_tlt2',lines:['n8_062_1','n8_062_2','n8_062_3'],intro:'Alice\uac00 \uc54c\ub730 \uc2dc\uc7a5\uc5d0\uc11c \uce58\ub9c8\ub97c \uace8\ub790\uc5b4\uc694.'},
    {type:'gspeak',title:'My Turn',say:'\uc54c\ub730 \uc2dc\uc7a5\uc758 \uac00\uac8c \uc8fc\uc778\uc774 \ub418\uc5b4 \ubd10\uc694. \uc190\ub2d8\uc774 \uac00\uaca9\uc744 \ubb3c\uc73c\uba74 \ub300\ub2f5\ud574\uc694!',items:[
@@ -5807,10 +5808,10 @@ const L5D={act:Object.assign({},ACT9,ACT10),stk:['sp5_london','sp5_bag','sp5_seo
  {name:'\u2460 \uc138\uacc4 \uc2dc\uacc4\ud0d1',sub:'Culture',pg:'102',thumb:'sp5_london',x:400,y:500,steps:[
    {type:'gworld',title:'\uc138\uacc4 \uc5ec\ub7ec \ub3c4\uc2dc\uc758 \uc2dc\uac01'},
    {type:'quiz',title:'\ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c?',qs:[
-     {say:'\ub7f0\ub358\uc740 7\uc2dc 30\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_london',clips:[],opts:[{t:"It's time for breakfast.",c:'n10_09_1'},{t:"It's time for bed.",c:'n10_09_5'},{t:"It's time for dinner.",c:'n10_09_4'}],ans:0},
-     {say:'\uc2dc\ub4dc\ub2c8\ub294 6\uc2dc 30\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_sydney',clips:[],opts:[{t:"It's time for school.",c:'n10_09_2'},{t:"It's time for dinner.",c:'n10_09_4'},{t:"It's time for breakfast.",c:'n10_09_1'}],ans:1},
+     {say:'\ub7f0\ub358\uc740 \uc544\uce68 7\uc2dc 30\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_london',clips:[],opts:[{t:"It's time for breakfast.",c:'n10_09_1'},{t:"It's time for bed.",c:'n10_09_5'},{t:"It's time for dinner.",c:'n10_09_4'}],ans:0},
+     {say:'\uc2dc\ub4dc\ub2c8\ub294 \uc800\ub141 6\uc2dc 30\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_sydney',clips:[],opts:[{t:"It's time for school.",c:'n10_09_2'},{t:"It's time for dinner.",c:'n10_09_4'},{t:"It's time for breakfast.",c:'n10_09_1'}],ans:1},
      {say:'\uc624\ud0c0\uc640\ub294 \ud55c\ubc24\uc911\uc778 2\uc2dc 30\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_canada',clips:[],opts:[{t:"It's time for lunch.",c:'n10_09_3'},{t:"It's time for school.",c:'n10_09_2'},{t:"It's time for bed.",c:'n10_09_5'}],ans:2},
-     {say:'\uc11c\uc6b8\uc740 \uc9c0\uae08 12\uc2dc 20\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_seoul',clips:[],opts:[{t:"It's time for lunch.",c:'n10_09_3'},{t:"It's time for bed.",c:'n10_09_5'},{t:"It's time for dinner.",c:'n10_09_4'}],ans:0}]}
+     {say:'\uc11c\uc6b8\uc740 \uc9c0\uae08 \ub0ae 12\uc2dc 20\ubd84\uc774\uc5d0\uc694. \ubb34\uc5c7\uc744 \ud560 \uc2dc\uac04\uc77c\uae4c\uc694?',img:'sp5_seoul',clips:[],opts:[{t:"It's time for lunch.",c:'n10_09_3'},{t:"It's time for bed.",c:'n10_09_5'},{t:"It's time for dinner.",c:'n10_09_4'}],ans:0}]}
  ]},
  {name:'\u2461 \uac00\ubc29 \uc8fc\uc778 \ucc3e\uae30',sub:'Project',pg:'103',thumb:'sp5_bag',x:900,y:300,steps:[
    {type:'gwrite',title:'Step 1 \u00b7 \uac00\ubc29 \ub4b7\uba74 \ubb38\uc7a5 \uc644\uc131',tpl:'My \uff3f is \uff3f.',groups:[['cap','notebook','watch','umbrella'],['red','yellow','blue','green']],items:[
@@ -6805,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.26-4';window.APPV=APPV;
+const APPV='2026.12.26-5';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7292,7 +7293,7 @@ window.isGuest=()=>/^\uc190\ub2d8/.test(String(S.name||''));
 const _sync=sync;sync=function(ev){if(window.isGuest())return;return _sync(ev)};
 async function teacherEnter(name,pin){const nm='0\ubc88 '+name.replace(/\s+/g,'');if(!GAS){window.PW='';login(nm);return}
   const r=await call('teacherCheck',pin);if(!r||!r.ok){SFX.no();toast('\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc544\uc694');return}TPIN=pin;try{sessionStorage.setItem('momo_tname',name)}catch(e){}window.PW='';login(nm)}
-window.APPN='25';
+window.APPN='26';
 window.VERTXT=()=>'v'+(window.APPV||'')+(/^\d+$/.test(APPN)?' \u00b7 \uc571 '+APPN:'');
 document.head.append(el('style',{},'.verpill{position:fixed;top:6px;right:8px;z-index:30;font-size:12px;font-weight:800;color:#fff;background:#0005;border-radius:12px;padding:3px 9px;pointer-events:none;letter-spacing:.2px}.gpanel .gver{font-size:12px;color:#8592a6;text-align:center;margin-top:6px}'));
 showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.querySelectorAll('.overlay,.gpanel,.moresheet,.moreov,.utip,.giftbal,.goldmomo,.toast,.inbsheet').forEach(x=>x.remove());$('#top').style.display='none';const m=$('#main');m.innerHTML='';
