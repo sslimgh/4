@@ -657,9 +657,18 @@ function cfgSheet_() {
     const from = Math.max(37, sh.getLastRow() + 1);
     sh.getRange(from, 1, 46 - from, 3).setValues(add.slice(from - 37));
   }
+  if (sh.getLastRow() < 50) {  // 소리 몬 잡기·내 기록 도전 (게임 안 선생님 화면 → ⚙ 설정에서 바꿔요)
+    const add = [['소리 몬 잡기', '켜기', '「끄기」로 바꾸면 소리 몬 잡기가 사라져요.'],
+      ['하루에 잡는 몬 수', 5, '하루에 이만큼 잡으면 내일 다시 할 수 있어요.'],
+      ['전설 몬 확률 (%)', 10, '숲의 그림자가 전설일 확률이에요.'],
+      ['내 기록 도전', '켜기', '「끄기」로 바꾸면 내 기록 도전이 사라져요.'],
+      ['기록 도전 문제 수', 10, '달리기 한 판의 문제 수예요. (5~20)']];
+    const from = Math.max(46, sh.getLastRow() + 1);
+    sh.getRange(from, 1, 51 - from, 3).setValues(add.slice(from - 46));
+  }
   return sh;
 }
-const APPV = '2026.12.24';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.26';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -667,7 +676,7 @@ function getConfig() {
 function cfgDrop_() { try { CacheService.getScriptCache().remove('cfg_' + (CLS || 'main')); } catch (e) {} }
 function getConfigRaw_() {
   const sh = cfgSheet_();
-  const v = sh.getRange(2, 2, 44, 1).getValues();
+  const v = sh.getRange(2, 2, 49, 1).getValues();
   const dt = x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x || '').trim();
   const op = x => Math.max(1, Math.min(6, parseInt(x, 10) || 6)), on = x => !/끄|아니|off|no|x/i.test(String(x)), num = (x, d, lo, hi) => { const n = parseInt(x, 10); return isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); };
   return { appv: APPV, open: op(v[0][0]), open12: op(v[4][0]), open9: op(v[5][0]), open10: op(v[6][0]), rank: !/아니|no|x/i.test(String(v[1][0])), goal: Number(v[2][0]) || 3000,
@@ -678,7 +687,8 @@ function getConfigRaw_() {
     shop: on(v[25][0]), gachaOn: on(v[26][0]), gacha: num(v[27][0], 120, 1, 99999), shopPct: num(v[28][0], 100, 10, 1000), exCoin: num(v[29][0], 15, 0, 1000), vacCoin: num(v[30][0], 10, 0, 1000), vacBonus: num(v[31][0], 5, 0, 1000),
     wordPick: on(v[32][0]), wordWrong: on(v[33][0]), wordUnits: (() => { const x = String(v[34][0] || '').trim(); const A = [7, 8, 4, 9, 10, 5, 11, 12, 6]; if (!x) return A; const L = x.split(/[^0-9]+/).map(Number).filter(n => A.indexOf(n) >= 0); return L.length ? L : A; })(),
     gmOn: on(v[35][0]), gmP: num(v[36][0], 5, 0, 100), gmCoin: num(v[37][0], 30, 0, 1000), gmMax: num(v[38][0], 3, 0, 20), petVac: on(v[39][0]),
-    clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000) };
+    clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000),
+    monOn: on(v[44][0]), monMax: num(v[45][0], 5, 1, 50), monRare: num(v[46][0], 10, 0, 100), rcOn: on(v[47][0]), rcN: num(v[48][0], 10, 5, 20) };
 }
 /* 선생님 확인: 게임은 「이름|비밀번호」를 보내요. 이름은 그 반 담임 선생님 이름(설정 탭 19번째 줄)과 같아야 해요.
  * 첫 줄 반(4학년 2반) 담임은 자기 비밀번호로 모든 반을 볼 수 있고, 다른 반 담임은 자기 반만 볼 수 있어요. */
@@ -769,6 +779,7 @@ function adminSet(pin, c) {
   if (c && typeof c.pwReq === 'boolean') sh.getRange(25, 2).setValue(c.pwReq ? '필수' : '선택');
   B('abc', 26); B('shop', 27); B('gachaOn', 28); N('gacha', 29, 1, 99999); N('shopPct', 30, 10, 1000); N('exCoin', 31, 0, 1000); N('vacCoin', 32, 0, 1000); N('vacBonus', 33, 0, 1000); B('wordPick', 34); B('wordWrong', 35);
   B('gmOn', 37); N('gmP', 38, 0, 100); N('gmCoin', 39, 0, 1000); N('gmMax', 40, 0, 20); B('petVac', 41); N('clinicN', 42, 2, 4); N('petMax', 43, 100, 20000); N('petXpDay', 44, 1, 1000); N('evoCoin', 45, 0, 1000);
+  B('monOn', 46); N('monMax', 47, 1, 50); N('monRare', 48, 0, 100); B('rcOn', 49); N('rcN', 50, 5, 20);
   if (c && Array.isArray(c.wordUnits)) sh.getRange(36, 2).setNumberFormat('@').setValue(c.wordUnits.map(Number).filter(n => [4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n) >= 0).join(','));
   cfgDrop_();
   return { ok: true, cfg: getConfig() };
@@ -929,7 +940,7 @@ function adminBoardOpen(pin, open) {
  * - 나머지(설정, 동물 친구 배고픔 등)는 더 나중에 저장된 쪽 */
 var MOMO_MERGE = (function () {
   var UNION = { items: 1, unl: 1, puz: 1, chars: 1 };
-  var MAXOBJ = { stars: 1, secOf: 1, mgBest: 1, cards: 1, ach: 1, sp: 1, wp: 1, heard: 1, petK: 1, hist: 1, qs: 1, bch: 1, vac: 1, bs: 1, ex: 1, gIn: 1, wm: 1, wk: 1 };
+  var MAXOBJ = { stars: 1, secOf: 1, mgBest: 1, cards: 1, ach: 1, sp: 1, wp: 1, heard: 1, petK: 1, hist: 1, qs: 1, bch: 1, vac: 1, bs: 1, ex: 1, gIn: 1, wm: 1, wk: 1, mons: 1 };
   var MAXNUM = { listen: 1, rec: 1, sec: 1, visits: 1, days: 1, taBest: 1, towerBest: 1, best: 1, xlv: 1, xpx: 1, lv: 1, bossWins: 1, story: 1, cg: 1, classGift: 1, tdCnt: 1 };
   var PERIOD = { D: 1, W: 1, BW: 1, TD: 1, pdy: 1, gst: 1, bxd: 1 };
   var LONGER = { log: 1, logw: 1 };
@@ -976,6 +987,8 @@ var MOMO_MERGE = (function () {
       else if (MAXNUM[k] && num(x) && num(y)) m[k] = Math.max(x, y);
       else if (PERIOD[k]) m[k] = period(x, y);
       else if (LONGER[k] && isO(x) && isO(y)) m[k] = longer(x, y);
+      else if (k === 'rc' && isO(x) && isO(y)) { var r = cp(x); for (var q in y) if (!r[q] || (y[q] && y[q][y[q].length - 1] < r[q][r[q].length - 1])) r[q] = cp(y[q]); m[k] = r; }
+      else if (k === 'mday' && isO(x) && isO(y)) m[k] = x.d === y.d ? { d: x.d, n: Math.max(x.n || 0, y.n || 0) } : cp((b.ts || 0) >= (a.ts || 0) ? b.mday : a.mday);
       else if (k === 'pets' && isO(x) && isO(y)) m[k] = pets(x, y, bN);
       else if (/^ls\d+$/.test(k) && isO(x) && isO(y)) m[k] = lsMerge(x, y, bN);
     }
