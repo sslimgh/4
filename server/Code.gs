@@ -692,7 +692,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026.12.28';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.28-2';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;

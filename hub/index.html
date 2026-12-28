@@ -66,16 +66,12 @@ input::placeholder{color:#7d89ad}
  <img class="ban" src="banner.webp" alt="">
 
  <section id="pick" class="panel hide">
-  <h2>나는 누구일까요?</h2>
-  <div class="msg" id="pmsg">반을 눌러 주세요</div>
+  <h2>번호와 이름을 적어 주세요</h2>
+  <div class="msg" id="pmsg">우리 반을 눌러 주세요</div>
   <div class="chips" id="clsChips"></div>
-  <div class="grid" id="names"></div>
-  <div class="msg"><a href="#" id="noName" class="hide" style="color:#d9b45e" onclick="$('manual').classList.remove('hide');return false">내 이름이 없어요</a></div>
-  <div id="manual" class="hide">
-   <div class="msg">명단이 없어요. 번호와 이름을 직접 써 주세요.</div>
-   <div class="row"><input id="mNo" inputmode="numeric" placeholder="번호"><input id="mNm" placeholder="이름"></div>
-   <div class="row"><button class="btn" onclick="manualGo()">확인</button></div>
-  </div>
+  <div class="row"><input id="mNo" inputmode="numeric" placeholder="번호" maxlength="2"><input id="mNm" placeholder="이름" maxlength="8"></div>
+  <div class="row"><button class="btn" onclick="manualGo()">입장</button></div>
+  <div class="msg"><a href="#" style="color:#d9b45e" onclick="guestIn();return false">👀 손님으로 둘러보기</a><br><small>기록은 저장되지 않아요</small></div>
  </section>
 
  <section id="home" class="hide">
@@ -121,31 +117,33 @@ function call(g,fn,args,cls,ms){
 }
 function me(){try{return JSON.parse(localStorage.getItem('hubUser')||'null')}catch(e){return null}}
 function show(id){['pick','home','tea'].forEach(function(x){$(x).classList.toggle('hide',x!==id)})}
-function link(g,u){return G[g].url+'?c='+encodeURIComponent(u.cls)+'&u='+encodeURIComponent(u.name)}
+function link(g,u){if(u.guest)return G[g].url+'?g=1';return G[g].url+'?c='+encodeURIComponent(u.cls)+'&u='+encodeURIComponent(u.name)}
 function home(){var u=me();if(!u){pick();return}
- $('hi').innerHTML='안녕, <b>'+esc(u.name.replace(/^\d+번\s*/,''))+'</b>!';
+ $('hi').innerHTML=u.guest?'안녕, <b>손님</b>! <small style="opacity:.7">기록은 저장되지 않아요</small>':'안녕, <b>'+esc(u.name.replace(/^\d+번\s*/,''))+'</b>!';
  ['m','k','e'].forEach(function(g){$('g'+g).href=link(g,u)});show('home')}
 function resetMe(){try{localStorage.removeItem('hubUser')}catch(e){}pick()}
 /* 처음 한 번: 반 → 이름 */
 var CL=[];
-function pick(){show('pick');$('names').innerHTML='';$('manual').classList.add('hide');$('pmsg').className='msg';$('pmsg').textContent='반을 눌러 주세요';
+function pick(){show('pick');curCls='';$('pmsg').className='msg';$('pmsg').textContent='우리 반을 눌러 주세요';
  if(CL.length){drawCls();return}
  $('pmsg').textContent='불러오는 중…';
- call('m','getClasses',[],'').then(function(L){CL=L||[];if(!CL.length)throw 0;$('pmsg').textContent='반을 눌러 주세요';drawCls()})
+ call('m','getClasses',[],'').then(function(L){CL=L||[];if(!CL.length)throw 0;$('pmsg').textContent='우리 반을 눌러 주세요';drawCls()})
  .catch(function(){$('pmsg').className='msg err';$('pmsg').textContent='인터넷을 확인하고 다시 눌러 주세요';$('clsChips').innerHTML='<button class="chip" onclick="pick()">다시 불러오기</button>'})}
 function drawCls(){var h='';CL.forEach(function(c,i){h+='<button class="chip" onclick="pickCls('+i+')">'+esc(c)+'</button>'});$('clsChips').innerHTML=h;if(CL.length===1)pickCls(0)}
 var curCls='';
-function pickCls(i){curCls=CL[i];[].forEach.call($('clsChips').children,function(b,k){b.classList.toggle('on',k===i)});
- $('pmsg').textContent='이름을 눌러 주세요';$('names').innerHTML='';$('manual').classList.add('hide');$('noName').classList.add('hide');
- call('m','getRoster',[],curCls).then(function(R){if(R&&R.length)return R;return call('m','getTowerBoard',['손님'],curCls).then(function(t){var L=((t&&t.list)||[]).map(function(x){return String(x.name||'')}).filter(function(n){return /^\d+번/.test(n)&&!/^0번/.test(n)&&!/손님/.test(n)}),u={};L=L.filter(function(n){var k=nk(n);if(u[k])return false;u[k]=1;return true});L.sort(function(a,b){return parseInt(a)-parseInt(b)});return L})}).then(function(R){if(!R||!R.length)throw 0;var h='';R.forEach(function(n,k){h+='<button class="nm" data-n="'+esc(n)+'">'+esc(n)+'</button>'});$('names').innerHTML=h;
-  [].forEach.call($('names').children,function(b){b.onclick=function(){save(curCls,b.getAttribute('data-n'))}});$('noName').classList.remove('hide')})
- .catch(function(){$('pmsg').textContent='';$('manual').classList.remove('hide')})}
-function manualGo(){var n=$('mNo').value.replace(/\D/g,''),m=$('mNm').value.replace(/\s+/g,'');if(!n||!m)return;save(curCls,Number(n)+'번 '+m)}
+function pickCls(i){curCls=CL[i];[].forEach.call($('clsChips').children,function(b,k){b.classList.toggle('on',k===i)});$('pmsg').className='msg';$('pmsg').textContent='번호와 이름을 적어 주세요'}
+function manualGo(){var n=$('mNo').value.replace(/\D/g,''),m=$('mNm').value.replace(/\s+/g,'');
+ if(CL.length&&!curCls){$('pmsg').className='msg err';$('pmsg').textContent='먼저 우리 반을 눌러 주세요';return}
+ if(!n||Number(n)>40){$('pmsg').className='msg err';$('pmsg').textContent='번호를 숫자로 써 주세요 (예: 22)';return}
+ if(Number(n)===0){$('pmsg').className='msg err';$('pmsg').textContent='선생님은 아래 「선생님」 버튼을 눌러 주세요';return}
+ if(!m){$('pmsg').className='msg err';$('pmsg').textContent='이름을 써 주세요 (예: 김혜화)';return}
+ save(curCls,Number(n)+'번 '+m)}
 function save(c,n){try{localStorage.setItem('hubUser',JSON.stringify({cls:c,name:n}))}catch(e){}home()}
+function guestIn(){try{localStorage.setItem('hubUser',JSON.stringify({guest:1}))}catch(e){}home()}
 /* 선생님 */
 var TD=null,FIL=false,PINS={};
 function openT(){show('tea');$('tlogin').classList.remove('hide');$('tview').classList.add('hide');$('tmsg').textContent='';
- var f=function(){var h='';CL.forEach(function(c){h+='<option>'+esc(c)+'</option>'});$('tCls').innerHTML=h;var u=me();if(u)$('tCls').value=u.cls};
+ var f=function(){var h='';CL.forEach(function(c){h+='<option>'+esc(c)+'</option>'});$('tCls').innerHTML=h;var u=me();if(u&&u.cls)$('tCls').value=u.cls};
  if(CL.length)f();else call('m','getClasses',[],'').then(function(L){CL=L||[];f()}).catch(function(){})}
 function closeT(){TD=null;PINS={};$('tPin').value='';me()?home():pick()}
 function today(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}).formatToParts(new Date()),m,d;p.forEach(function(x){if(x.type==='month')m=x.value;if(x.type==='day')d=x.value});return m+'/'+d}

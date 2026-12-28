@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.28';window.APPV=APPV;
+const APPV='2026.12.28-2';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7337,7 +7337,7 @@ showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.quer
   card.append(el('button',{class:'startcred',onclick:()=>window.G&&G.showCredits&&G.showCredits()},'\ud83d\udcdc \ucd9c\ucc98 \ubcf4\uae30'),GAS?'':el('button',{class:'tbtn tset',onclick:teacherSet},'\u2699 \uc120\uc0dd\ub2d8 \uc124\uc815 (\ub7ad\ud0b9 \uc8fc\uc18c)'));
   m.append(W)};
 /* \uc790\ub3d9 \ub85c\uadf8\uc778 \uc8fc\uc18c(?u=)\ub85c \ub4e4\uc5b4\uc640\ub3c4 \ube44\ubc00\ubc88\ud638 \ud655\uc778 */
-boot=function(){const au=autoUser();if(au&&!isTN(au)){if(GAS&&!KL)loadKL();enter(au);return}showStart()};
+boot=function(){const au=autoUser();let gq='';try{gq=new URLSearchParams(location.search).get('g')||''}catch(e){}if(gq&&!au){window.PW='';HASPW=false;window.FIRSTK=window.FIRSTK||'momo';login('\uc190\ub2d8 \ud0d0\ud5d8\uac00');return}if(au&&!isTN(au)){if(GAS&&!KL)loadKL();enter(au);return}showStart()};
 
 /* ---------- \ucc98\uc74c \ub4e4\uc5b4\uc628 \uce5c\uad6c: \uc9e7\uc740 \uc774\uc57c\uae30 ---------- */
 const STORY=[['\ud83c\udfdd\ufe0f\u2728','<b>\ud5ec\ub85c \ubaa8\ubaa8 \uc544\uc77c\ub79c\ub4dc</b>\uc5d0 \uc628 \uac78 \ud658\uc601\ud574\uc694!<br>\uc12c\ub9c8\ub2e4 \uc601\uc5b4\ub85c \uc774\uc57c\uae30\ud558\ub294 \uce5c\uad6c\ub4e4\uc774 \uc0b4\uc544\uc694.'],['\ud83d\ude3c\ud83d\udcb0\ud83c\udfb6','\uadf8\ub7f0\ub370 \uac00\ub054 <b>\uc18c\ub9ac \ub3c4\ub451</b>\uc774 \ub098\ud0c0\ub098 \uc12c\uc758 \uc601\uc5b4 \uc18c\ub9ac\ub97c \uc790\ub8e8\uc5d0 \ub2f4\uc544 \ub2ec\uc544\ub098\uc694!'],['\ud83d\udc7e\u2694\ufe0f','\uc77c\uc8fc\uc77c\ub9c8\ub2e4 \ubc18 \uce5c\uad6c\ub4e4\uacfc \ud798\uc744 \ubaa8\uc544 <b>\uc18c\ub9ac \ub3c4\ub451 \ubcf4\uc2a4</b>\ub97c \ubb3c\ub9ac\uccd0\uc694.<br>\ubb38\uc81c\ub97c \ud558\ub098 \ub9de\ud790 \ub54c\ub9c8\ub2e4 \ud55c \ubc88 \uacf5\uaca9!'],['\ud83d\udc42\ud83d\udde3\ufe0f\u2b50','\uc798 \ub4e3\uace0, \ub530\ub77c \ub9d0\ud558\uace0, \ubb38\uc81c\ub97c \ud480\uba74 \uc18c\ub9ac\ub97c \ub418\ucc3e\uace0 \ub808\ubca8\uc774 \uc62c\ub77c\uc694.<br><b>\ubaa8\ubaa8\uc640 \ud568\uaed8 \ucd9c\ubc1c\ud574 \ubcfc\uae4c\uc694?</b>']];
