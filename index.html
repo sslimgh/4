@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.26-5';window.APPV=APPV;
+const APPV='2026.12.28';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -6935,6 +6935,7 @@ const _sm=showMap;showMap=function(first){_sm(first);const w=document.querySelec
   if(tAch)more.push(['\ud83c\udfaf','\uc5c5\uc801',()=>tAch.click(),'',bdOf(tAch)]);if(tRank)more.push(['\ud83c\udfc6','\ub7ad\ud0b9',()=>tRank.click()]);
   if(board)more.push(['\ud83d\udcac','\uac8c\uc2dc\ud310',()=>board.click()]);
   if(window.G&&G.showCredits)more.push(['\ud83d\udcdc','\ucd9c\ucc98',()=>G.showCredits()]);
+  more.push(['\ud83c\udfe0','\uc785\uad6c\ub85c',()=>{location.href='https://sslimgh.github.io/4/hub/'}]);
   if(tQuit)more.push(['\ud83d\udeaa','\ub05d\ub0b4\uae30',()=>tQuit.click(),'red']);
   const mbd=(+bdOf(tToday)||0)+(+bdOf(tAch)||0);
   nb.push(el('button',{class:'mtab',onclick:()=>moreSheet(more)},el('span',{class:'ic'},'\u2630'),el('span',{},'\ub354\ubcf4\uae30'),mbd?el('span',{class:'bd'},String(mbd)):''));
@@ -8817,4 +8818,12 @@ function board(){var e=E();if(!e.gas){note('\uac8c\uc2dc\ud310\uc740 \uad6c\uae0
   function load(){e.call('getPosts').then(show)}load();clearInterval(BT);BT=setInterval(function(){if(!document.body.contains(ov)){clearInterval(BT);return}load()},10000)}
 window.TXB={board:board,reload:load};
 })();
-</script></body></html>
+</script><script>
+/* 입구로 가는 버튼: 시작 화면(이름 고르는 화면)에서만 왼쪽 위에 보여요 */
+(function(){var b=document.createElement('a');b.id='hubBack';b.href='https://sslimgh.github.io/4/hub/';b.textContent='\uD83C\uDFE0 입구로';
+b.style.cssText='position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:9990;display:none;padding:9px 16px;border-radius:999px;background:#0f1b3d;color:#f4ecd8;border:2px solid #d9b45e;font:700 16px/1 sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.4)';
+document.body.appendChild(b);var K=/모험 시작|이 친구와 출발|체험 시작/;
+function chk(){var on=false,bs=document.querySelectorAll('button,.btn');for(var i=0;i<bs.length;i++){var x=bs[i];if(x.offsetParent!==null&&K.test(x.textContent||'')){on=true;break}}b.style.display=on?'block':'none'}
+setInterval(chk,900);setTimeout(chk,300)})();
+</script>
+</body></html>
