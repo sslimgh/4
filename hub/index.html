@@ -70,6 +70,7 @@ input::placeholder{color:#7d89ad}
   <div class="msg" id="pmsg">반을 눌러 주세요</div>
   <div class="chips" id="clsChips"></div>
   <div class="grid" id="names"></div>
+  <div class="msg"><a href="#" id="noName" class="hide" style="color:#d9b45e" onclick="$('manual').classList.remove('hide');return false">내 이름이 없어요</a></div>
   <div id="manual" class="hide">
    <div class="msg">명단이 없어요. 번호와 이름을 직접 써 주세요.</div>
    <div class="row"><input id="mNo" inputmode="numeric" placeholder="번호"><input id="mNm" placeholder="이름"></div>
@@ -135,9 +136,9 @@ function pick(){show('pick');$('names').innerHTML='';$('manual').classList.add('
 function drawCls(){var h='';CL.forEach(function(c,i){h+='<button class="chip" onclick="pickCls('+i+')">'+esc(c)+'</button>'});$('clsChips').innerHTML=h;if(CL.length===1)pickCls(0)}
 var curCls='';
 function pickCls(i){curCls=CL[i];[].forEach.call($('clsChips').children,function(b,k){b.classList.toggle('on',k===i)});
- $('pmsg').textContent='이름을 눌러 주세요';$('names').innerHTML='';$('manual').classList.add('hide');
- call('m','getRoster',[],curCls).then(function(R){if(!R||!R.length)throw 0;var h='';R.forEach(function(n,k){h+='<button class="nm" data-n="'+esc(n)+'">'+esc(n)+'</button>'});$('names').innerHTML=h;
-  [].forEach.call($('names').children,function(b){b.onclick=function(){save(curCls,b.getAttribute('data-n'))}})})
+ $('pmsg').textContent='이름을 눌러 주세요';$('names').innerHTML='';$('manual').classList.add('hide');$('noName').classList.add('hide');
+ call('m','getRoster',[],curCls).then(function(R){if(R&&R.length)return R;return call('m','getTowerBoard',['손님'],curCls).then(function(t){var L=((t&&t.list)||[]).map(function(x){return String(x.name||'')}).filter(function(n){return /^\d+번/.test(n)&&!/^0번/.test(n)&&!/손님/.test(n)}),u={};L=L.filter(function(n){var k=nk(n);if(u[k])return false;u[k]=1;return true});L.sort(function(a,b){return parseInt(a)-parseInt(b)});return L})}).then(function(R){if(!R||!R.length)throw 0;var h='';R.forEach(function(n,k){h+='<button class="nm" data-n="'+esc(n)+'">'+esc(n)+'</button>'});$('names').innerHTML=h;
+  [].forEach.call($('names').children,function(b){b.onclick=function(){save(curCls,b.getAttribute('data-n'))}});$('noName').classList.remove('hide')})
  .catch(function(){$('pmsg').textContent='';$('manual').classList.remove('hide')})}
 function manualGo(){var n=$('mNo').value.replace(/\D/g,''),m=$('mNm').value.replace(/\s+/g,'');if(!n||!m)return;save(curCls,Number(n)+'번 '+m)}
 function save(c,n){try{localStorage.setItem('hubUser',JSON.stringify({cls:c,name:n}))}catch(e){}home()}
