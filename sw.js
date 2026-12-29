@@ -1,7 +1,7 @@
 /* 헬로 모모 아일랜드 앱
    그림·소리(assets-….js)는 커서 한 번 받아 두고, 게임이 바뀌어도 그림이 그대로면 다시 받지 않아요.
    index.html을 새로 올릴 때는 아래 번호를 하나 올려 주세요 (예: v2 → v3). 그래야 학생 휴대폰도 새 버전을 받아요. */
-const CACHE = 'momo-app-v31';
+const CACHE = 'momo-app-v32';
 const ASSET_CACHE = 'momo-assets';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const isAsset = p => /\/assets-[0-9a-f]+\.js$/.test(p);

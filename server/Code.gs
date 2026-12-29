@@ -690,9 +690,12 @@ function cfgSheet_() {
   if (sh.getLastRow() < 58) {
     sh.getRange(58, 1, 1, 3).setValues([['평소에도 복습 열기', '켜기', '방학이 아닐 때도 놀이터에서 복습 10문제를 풀 수 있어요. 도장·코인은 없어요.']]);
   }
+  if (sh.getLastRow() < 60) {  // 소리 (게임 안 선생님 화면 → ⚙ 설정에서 바꿔요)
+    sh.getRange(59, 1, 2, 3).setValues([['효과음', '켜기', '「끄기」로 바꾸면 딩동댕 같은 효과음만 꺼져요. 영어 말소리는 그대로 나와요.'], ['학생이 소리 끄기', '켜기', '「끄기」로 바꾸면 학생이 말소리를 완전히 끌 수 없어요.']]);
+  }
   return sh;
 }
-const APPV = '2026.12.29';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.30';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -700,7 +703,7 @@ function getConfig() {
 function cfgDrop_() { try { CacheService.getScriptCache().remove('cfg_' + (CLS || 'main')); } catch (e) {} }
 function getConfigRaw_() {
   const sh = cfgSheet_();
-  const v = sh.getRange(2, 2, 57, 1).getValues();
+  const v = sh.getRange(2, 2, 59, 1).getValues();
   const dt = x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x || '').trim();
   const op = x => Math.max(1, Math.min(6, parseInt(x, 10) || 6)), on = x => !/끄|아니|off|no|x/i.test(String(x)), num = (x, d, lo, hi) => { const n = parseInt(x, 10); return isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); };
   return { appv: APPV, open: op(v[0][0]), open12: op(v[4][0]), open9: op(v[5][0]), open10: op(v[6][0]), rank: !/아니|no|x/i.test(String(v[1][0])), goal: Number(v[2][0]) || 3000,
@@ -713,7 +716,7 @@ function getConfigRaw_() {
     gmOn: on(v[35][0]), gmP: num(v[36][0], 5, 0, 100), gmCoin: num(v[37][0], 30, 0, 1000), gmMax: num(v[38][0], 3, 0, 20), petVac: on(v[39][0]),
     clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000),
     monOn: on(v[44][0]), monMax: num(v[45][0], 5, 1, 50), monRare: num(v[46][0], 10, 0, 100), rcOn: on(v[47][0]), rcN: num(v[48][0], 10, 5, 20),
-    wvOn: on(v[49][0]), wvQ: num(v[50][0], 5, 1, 15), wvSay: num(v[51][0], 3, 1, 10), wvCoin: num(v[52][0], 20, 0, 200), wvGoal: num(v[53][0], 1000, 50, 20000), wvCls: num(v[54][0], 100, 0, 1000), wvGift: String(v[55][0] || '').trim() || '5,12,20,30', revAny: on(v[56][0]) };
+    wvOn: on(v[49][0]), wvQ: num(v[50][0], 5, 1, 15), wvSay: num(v[51][0], 3, 1, 10), wvCoin: num(v[52][0], 20, 0, 200), wvGoal: num(v[53][0], 1000, 50, 20000), wvCls: num(v[54][0], 100, 0, 1000), wvGift: String(v[55][0] || '').trim() || '5,12,20,30', revAny: on(v[56][0]), sfxOn: on(v[57][0]), sndOff: on(v[58][0]) };
 }
 /* 선생님 확인: 게임은 「이름|비밀번호」를 보내요. 이름은 그 반 담임 선생님 이름(설정 탭 19번째 줄)과 같아야 해요.
  * 첫 줄 반(4학년 2반) 담임은 자기 비밀번호로 모든 반을 볼 수 있고, 다른 반 담임은 자기 반만 볼 수 있어요. */
@@ -819,7 +822,7 @@ function adminSet(pin, c) {
   B('abc', 26); B('shop', 27); B('gachaOn', 28); N('gacha', 29, 1, 99999); N('shopPct', 30, 10, 1000); N('exCoin', 31, 0, 1000); N('vacCoin', 32, 0, 1000); N('vacBonus', 33, 0, 1000); B('wordPick', 34); B('wordWrong', 35);
   B('gmOn', 37); N('gmP', 38, 0, 100); N('gmCoin', 39, 0, 1000); N('gmMax', 40, 0, 20); B('petVac', 41); N('clinicN', 42, 2, 4); N('petMax', 43, 100, 20000); N('petXpDay', 44, 1, 1000); N('evoCoin', 45, 0, 1000);
   B('monOn', 46); N('monMax', 47, 1, 50); N('monRare', 48, 0, 100); B('rcOn', 49); N('rcN', 50, 5, 20);
-  B('wvOn', 51); N('wvQ', 52, 1, 15); N('wvSay', 53, 1, 10); N('wvCoin', 54, 0, 200); N('wvGoal', 55, 50, 20000); N('wvCls', 56, 0, 1000); B('revAny', 58);
+  B('wvOn', 51); N('wvQ', 52, 1, 15); N('wvSay', 53, 1, 10); N('wvCoin', 54, 0, 200); N('wvGoal', 55, 50, 20000); N('wvCls', 56, 0, 1000); B('revAny', 58); B('sfxOn', 59); B('sndOff', 60);
   if (c && typeof c.wvGift === 'string' && /^\d+(,\d+){3}$/.test(c.wvGift)) sh.getRange(57, 2).setNumberFormat('@').setValue(c.wvGift);
   if (c && Array.isArray(c.wordUnits)) sh.getRange(36, 2).setNumberFormat('@').setValue(c.wordUnits.map(Number).filter(n => [4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n) >= 0).join(','));
   cfgDrop_();

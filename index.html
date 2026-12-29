@@ -417,7 +417,7 @@ const ONLINE=()=>GAS||/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/
 function payload(ev){const pl=PLACES.map((p,i)=>{const st=p.steps.reduce((a,_,j)=>a+(S.stars[SID(i,j)]||0),0),dn=p.steps.filter((_,j)=>S.stars[SID(i,j)]).length;return dn?`\u2605${st}/${p.steps.length*3} (${dn}/${p.steps.length})`:''});
   return{name:S.name,stars:totalStars(),done:Object.keys(S.stars).length,total:PLACES.reduce((a,p)=>a+p.steps.length,0),places:pl,listen:S.listen,rec:S.rec,min:Math.round(S.sec/60),visits:S.visits,coin:S.coin,cards:CARDS.filter(c=>hasCard(c[0])).length+' / '+CARDS.length,state:JSON.stringify(S),days:S.days,today:(S.D&&S.D.listen)||0,ta:S.taBest,lv:typeof LV!=='undefined'?('Lv.'+(lvOf(totalStars())+1)+' '+LV[lvOf(totalStars())][1]):'',ev:ev||null}}
 let lastSync='';function sync(ev){if(!ONLINE()||!S.name||isTN(S.name)||window.NOSYNC)return;const p=payload(ev);const key=p.state.replace(/"ts":\d+,?/,'');if(!ev&&key===lastSync)return;lastSync=key;
-  try{if(GAS)GSR().withSuccessHandler(r=>{if(r==='pw'&&S.name){window.PWBAD&&PWBAD();return}if(r==='reset'&&S.name){toast('\uc120\uc0dd\ub2d8\uc774 \uae30\ub85d\uc744 \uc0c8\ub85c \uc2dc\uc791\ud558\uac8c \ud588\uc5b4\uc694. \ucc98\uc74c\ubd80\ud130 \uc2dc\uc791\ud574\uc694!',3500);login(S.name)}else if(r&&r.st&&window.GUARD_APPLY)GUARD_APPLY(r.st);else if(r===null||r===undefined){lastSync='';window.GUARD_RETRY&&GUARD_RETRY()}}).withFailureHandler(()=>{lastSync='';window.GUARD_RETRY&&GUARD_RETRY()}).saveProgress(p);else fetch(GURL,{method:'POST',body:JSON.stringify(Object.assign({cls:MCLS},p))}).catch(()=>{lastSync=''})}catch(e){}}
+  try{if(GAS)GSR().withSuccessHandler(r=>{window.SYNC_ST&&SYNC_ST(r);if(r==='pw'&&S.name){window.PWBAD&&PWBAD();return}if(r==='reset'&&S.name){toast('\uc120\uc0dd\ub2d8\uc774 \uae30\ub85d\uc744 \uc0c8\ub85c \uc2dc\uc791\ud558\uac8c \ud588\uc5b4\uc694. \ucc98\uc74c\ubd80\ud130 \uc2dc\uc791\ud574\uc694!',3500);login(S.name)}else if(r&&r.st&&window.GUARD_APPLY)GUARD_APPLY(r.st);else if(r===null||r===undefined){lastSync='';window.GUARD_RETRY&&GUARD_RETRY()}}).withFailureHandler(()=>{lastSync='';window.GUARD_RETRY&&GUARD_RETRY()}).saveProgress(p);else fetch(GURL,{method:'POST',body:JSON.stringify(Object.assign({cls:MCLS},p))}).catch(()=>{lastSync=''})}catch(e){}}
 function getBoard(ok,fail){if(GAS)GSR().withSuccessHandler(ok).withFailureHandler(fail).getBoard();else fetch(GURL+'?api=board'+CQ()).then(r=>r.json()).then(ok).catch(fail)}
 setInterval(()=>{sync();loadCfg()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();sync()}});
@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.29';window.APPV=APPV;
+const APPV='2026.12.30';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7344,7 +7344,7 @@ boot=function(){const au=autoUser();let gq='';try{gq=new URLSearchParams(locatio
     const w=el('div',{style:'padding:60px 16px;text-align:center'},el('div',{style:'font-size:26px;font-weight:900;margin-bottom:16px;color:#30247a'},'\ucc98\uc74c \ud568\uaed8\ud560 \uc54c\uc744 \uace8\ub77c\uc694'),...EG.map(([k,n])=>{const b=el('button',{style:BS},el('span',{style:'font-size:44px;'+(k==='momo'?'':`filter:${k==='dog'?'sepia(.6) saturate(2)':'hue-rotate(160deg) saturate(1.4)'}`)},'\ud83e\udd5a'),n+' \uc54c');b.onclick=()=>{SFX.click();window.FIRSTK=k;go()};return b}));
     m.append(w)};
   if(gq&&!au){window.PW='';HASPW=false;eggPick(()=>login('\uc190\ub2d8 \ud0d0\ud5d8\uac00'));return}
-  if(au&&!isTN(au)){if(GAS&&!KL)loadKL();eggPick(()=>enter(au));return}showStart()};
+  if(au&&!isTN(au)){if(GAS&&!KL)loadKL();eggPick(()=>enter(au));return}showStart();if(au&&GAS){if(!KL)loadKL();enter(au)}};
 
 /* ---------- \ucc98\uc74c \ub4e4\uc5b4\uc628 \uce5c\uad6c: \uc9e7\uc740 \uc774\uc57c\uae30 ---------- */
 const STORY=[['\ud83c\udfdd\ufe0f\u2728','<b>\ud5ec\ub85c \ubaa8\ubaa8 \uc544\uc77c\ub79c\ub4dc</b>\uc5d0 \uc628 \uac78 \ud658\uc601\ud574\uc694!<br>\uc12c\ub9c8\ub2e4 \uc601\uc5b4\ub85c \uc774\uc57c\uae30\ud558\ub294 \uce5c\uad6c\ub4e4\uc774 \uc0b4\uc544\uc694.'],['\ud83d\ude3c\ud83d\udcb0\ud83c\udfb6','\uadf8\ub7f0\ub370 \uac00\ub054 <b>\uc18c\ub9ac \ub3c4\ub451</b>\uc774 \ub098\ud0c0\ub098 \uc12c\uc758 \uc601\uc5b4 \uc18c\ub9ac\ub97c \uc790\ub8e8\uc5d0 \ub2f4\uc544 \ub2ec\uc544\ub098\uc694!'],['\ud83d\udc7e\u2694\ufe0f','\uc77c\uc8fc\uc77c\ub9c8\ub2e4 \ubc18 \uce5c\uad6c\ub4e4\uacfc \ud798\uc744 \ubaa8\uc544 <b>\uc18c\ub9ac \ub3c4\ub451 \ubcf4\uc2a4</b>\ub97c \ubb3c\ub9ac\uccd0\uc694.<br>\ubb38\uc81c\ub97c \ud558\ub098 \ub9de\ud790 \ub54c\ub9c8\ub2e4 \ud55c \ubc88 \uacf5\uaca9!'],['\ud83d\udc42\ud83d\udde3\ufe0f\u2b50','\uc798 \ub4e3\uace0, \ub530\ub77c \ub9d0\ud558\uace0, \ubb38\uc81c\ub97c \ud480\uba74 \uc18c\ub9ac\ub97c \ub418\ucc3e\uace0 \ub808\ubca8\uc774 \uc62c\ub77c\uc694.<br><b>\ubaa8\ubaa8\uc640 \ud568\uaed8 \ucd9c\ubc1c\ud574 \ubcfc\uae4c\uc694?</b>']];
@@ -8743,6 +8743,63 @@ const _dT=drawT;drawT=function(s,my){_dT(s,my);const box=s.querySelector('.card'
   row('\ub530\ub77c \ub9d0\ud558\uae30 \uc218','wvSay',d('wvSay',3),'\uac1c',1,10);row('\ub3c4\uc7a5 \ubc1b\uc744 \ub54c \ucf54\uc778','vacCoin',d('vacCoin',10),'\ucf54\uc778',0,200);row('10\ubb38\uc81c \ub2e4 \ub9de\ud798 \ubcf4\ub108\uc2a4','vacBonus',d('vacBonus',5),'\ucf54\uc778',0,200);
   row('\ubc18 \ub208\uc0ac\ub78c \ubaa9\ud45c','wvGoal',d('wvGoal',1000),'\uac1c',50,20000);row('\ub208\uc0ac\ub78c \uc644\uc131 \ucf54\uc778','wvCls',d('wvCls',100),'\ucf54\uc778',0,1000);row('\uac1c\ud559 \uc120\ubb3c \ub3c4\uc7a5 \uc218','wvGift',d('wvGift','5,12,20,30'),'\uac1c');
   box.prepend(sec)};
+})();
+
+/* ===== 2026.12.29-2 : 소리 설정 · 저장 상태 · 휴대폰 뒤로 단추 ===== */
+(function(){
+const C=()=>((typeof CFG!=='undefined'&&CFG)||{});
+const pct=(k,d)=>{const v=S&&S[k];return Math.max(0,Math.min(1,(v==null||isNaN(v)?d:+v)/100))};
+const canMute=()=>C().sndOff!==false, fxOn=()=>C().sfxOn!==false;
+const muted=()=>!!(S&&S.vMute)&&canMute();
+const say=()=>muted()?0:canMute()?pct('vSay',100):Math.max(.2,pct('vSay',100)), fx=()=>muted()||!fxOn()?0:pct('vFx',100);
+window.SNDV={say,fx,muted};
+/* 녹음 소리: 어디서 틀든 재생 바로 앞에서 크기를 맞춰요 */
+const setA=a=>{try{a.volume=say();a.muted=say()===0}catch(e){}};
+const P=HTMLMediaElement.prototype,play0=P.play;P.play=function(){setA(this);return play0.apply(this,arguments)};
+/* 컴퓨터 목소리 */
+try{const Y=window.speechSynthesis;if(Y){const sp=Y.speak.bind(Y);Y.speak=u=>{try{u.volume=say()}catch(e){}return sp(u)}}}catch(e){}
+/* 효과음 */
+const t0=tone;tone=function(seq){const v=fx();if(!v)return;return t0(v===1?seq:seq.map(x=>[x[0],x[1],x[2]||'sine',(x[3]==null?.18:x[3])*v]))};
+const live=()=>{try{Snd.cur&&setA(Snd.cur)}catch(e){}};
+document.head.append(el('style',{},`.sndp{border:2px solid #dbe4ff;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}.sndp label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}.sndp input{flex:1;min-width:80px;height:28px}.sndp b{width:38px;text-align:right;font-size:14px}.svst{font-size:14px;font-weight:800;color:#495057;padding:0 4px}.gpanel{max-height:84vh;overflow-y:auto}`));
+function sndBox(){const box=el('div',{class:'sndp'});
+  const draw=()=>{box.innerHTML='';box.append(el('div',{class:'gt'},'🔊 내 소리 크기'));
+    const row=(n,k,lo,test)=>{const v=S[k]==null?100:+S[k],b=el('b',{},String(v)),i=el('input',{type:'range',min:lo,max:100,step:5,value:v,'aria-label':n});i.oninput=()=>{S[k]=+i.value;b.textContent=i.value;live()};i.onchange=()=>{save();test()};return el('label',{},n,i,b)};
+    if(muted())box.append(el('div',{class:'svst'},'🔇 지금은 모든 소리를 껐어요'));
+    else{box.append(row('🗣 말소리','vSay',canMute()?0:20,()=>{try{Snd.play('ex_q1')}catch(e){}}));
+      if(fxOn())box.append(row('🔔 효과음','vFx',0,()=>SFX.ok()));else box.append(el('div',{class:'svst'},'🔔 효과음은 선생님이 꺼 두었어요'))}
+    if(canMute())box.append(el('button',{class:'tbtn mutebtn',onclick:e=>{e.stopPropagation();S.vMute=S.vMute?0:1;save();live();draw();if(!S.vMute)SFX.ok()}},S.vMute?'🔊 소리 다시 켜기':'🔇 모든 소리 끄기'))};
+  draw();return box}
+/* ☁️ 저장 상태 */
+let okAt=0,bad=0,wait=0;window.SYNC_ST=r=>{wait=0;if(r===null||r===undefined)bad=1;else if(r!=='pw'&&r!=='reset'){bad=0;okAt=Date.now()}paint()};
+const gr=window.GUARD_RETRY;window.GUARD_RETRY=function(){wait=0;bad=1;paint();return gr&&gr.apply(this,arguments)};
+const stTxt=()=>wait?'⏳ 저장하고 있어요…':bad?'⚠️ 아직 저장하지 못했어요. 저절로 다시 해요':okAt?'✅ 마지막 저장 '+new Date(okAt).toTimeString().slice(0,5):'이번에 들어온 뒤 아직 저장 전이에요';
+function paint(){document.querySelectorAll('.svst.sv').forEach(x=>x.textContent='☁️ '+stTxt())}
+const canSave=()=>ONLINE()&&S.name&&!isTN(S.name)&&!isGuest();
+function isGuest(){try{return !!window.GUEST||/^손님/.test(S.name||'')}catch(e){return false}}
+function saveNow(){if(!canSave())return Promise.resolve(false);if(window.NOSYNC){toast('서버와 연결되면 저절로 저장해요');return Promise.resolve(false)}save();lastSync='';wait=1;const from=Date.now();paint();sync();return new Promise(res=>{const iv=setInterval(()=>{if(okAt>=from||bad||Date.now()-from>8000){clearInterval(iv);if(!(okAt>=from)){wait=0;bad=1;paint()}res(okAt>=from)}},150)})}
+const _tb=topBar;topBar=function(...a){_tb(...a);const g=document.querySelector('#top .gear');if(!g)return;const old=g.onclick;g.onclick=e=>{old&&old.call(g,e);setTimeout(()=>{const p=document.querySelector('.gpanel');if(!p||p.querySelector('.sndp'))return;
+  const t=p.querySelector('.gt');t?t.after(sndBox()):p.prepend(sndBox());const ver=p.querySelector('.verline');
+  if(canSave()){p.insertBefore(el('div',{class:'svst sv'},'☁️ '+stTxt()),ver||null);p.insertBefore(el('button',{class:'tbtn svnow',onclick:e=>{e.stopPropagation();SFX.click();saveNow().then(ok=>toast(ok?'☁️ 저장했어요!':'아직 저장하지 못했어요. 저절로 다시 해요',2500))}},'☁️ 지금 저장하기'),ver||null)}},30)}};
+/* 📱 휴대폰 뒤로 단추: 게임이 갑자기 꺼지지 않고 한 칸 뒤로 가요 */
+let armed=0,leave=0;
+function back(){
+  const O=[...document.querySelectorAll('.overlay,.txb-ov,.inbsheet')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed');const o=O[O.length-1];
+  if(o){const b=[...o.querySelectorAll('button')].find(x=>/^\s*(닫기( ✕)?|건너뛰기.*|취소|✕|계속하기|나중에|그만하기|알겠어요|좋아요!?|확인)\s*$/.test(x.textContent));b?b.click():toast('화면의 단추를 눌러 주세요');return}
+  const gp=document.querySelector('.gpanel');if(gp){gp.remove();return}
+  const t=document.querySelector('#top'),h=t&&t.style.display!=='none'&&t.querySelector('.tbtn.home');if(h){h.click();return}
+  if(document.querySelector('.mapbtns')){(window.G&&G.quitNow||quitNow)();return}
+  if(!S||!S.name||!document.querySelector('#top .ttl')){bye();return}
+  toast('화면의 단추를 눌러 주세요')}
+async function bye(){const v=await modal('<div style="font-size:54px">🚪</div><h2>게임을 끝낼까요?</h2>',[['계속하기','gray',0],['끝내기','orange',1]]);if(v){leave=1;try{history.go(-2)}catch(e){}}}
+if(window.top===window){document.addEventListener('pointerdown',()=>{if(armed)return;armed=1;try{history.pushState({eg:1},'')}catch(e){}},{passive:true});
+  window.addEventListener('popstate',()=>{if(leave)return;try{history.pushState({eg:1},'')}catch(e){}try{back()}catch(e){console.error(e)}})}
+/* 👩‍🏫 선생님 설정 */
+const _dT=drawT;drawT=function(s,my){_dT(s,my);const box=s.querySelector('.card');if(!box||!TPIN||TTAB!=='set'||typeof TDATA==='undefined'||!TDATA||!TDATA.cfg)return;const c=TDATA.cfg;
+  const save_=async x=>{const r=await tCall('adminSet',TPIN,x);if(r&&r.ok){TDATA.cfg=r.cfg;CFG=r.cfg;SFX.win();toast('저장했어요. 학생 화면에는 다시 들어오면 바뀌어요',3000);drawT(s,my)}else toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요',3500)};
+  const two=(label,key,on,why)=>[el('div',{class:'trow'},el('div',{class:'tl'},label),el('button',{class:'tab'+(on?' on':''),style:'font-size:16px',onclick:()=>save_({[key]:true})},'켜기'),el('button',{class:'tab'+(!on?' on':''),style:'font-size:16px',onclick:()=>save_({[key]:false})},'끄기')),el('small',{style:'display:block;margin:2px 0 8px'},why)];
+  box.prepend(el('div',{class:'achi sndset',style:'display:block;border-color:#74c0fc;background:#e7f5ff;margin-top:14px'},el('div',{style:'font-weight:900;font-size:18px;margin-bottom:6px'},'🔊 소리'),...two('효과음','sfxOn',c.sfxOn!==false,'끄면 딩동댕 같은 효과음만 꺼지고, 영어 말소리는 그대로 나와요.'),...two('학생이 소리 끄기','sndOff',c.sndOff!==false,'끄면 학생이 말소리를 완전히 끌 수 없고, 크기는 20 아래로 내려가지 않아요.')))};
+Object.assign(window.G||{},{showTeacher:window.showTeacher||(window.G||{}).showTeacher});
 })();
 
 loadAssets().then(boot).catch(()=>{});
