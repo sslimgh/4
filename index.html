@@ -6513,7 +6513,7 @@ function moleRun(my){if(ACTIVE!==my)return;const pool=molePool();const s=stageNe
 
 /* ---------- \ud83d\udcd2 \ud559\uc2b5 \uae30\ub85d: \ub0a0\uc9dc\ubcc4 \uc2dc\uac04\u00b7\ud65c\ub3d9 \uc313\uae30 ---------- */
 const ymdK=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function histToday(){S.hist=S.hist||{};const k=ymdK();if(!S.hist[k]){S.hist[k]={s:0,l0:S.listen||0,l:0,c:0};const ks=Object.keys(S.hist).sort();while(ks.length>30)delete S.hist[ks.shift()]}return S.hist[k]}
+function histToday(){S.hist=S.hist||{};const k=ymdK();if(!S.hist[k]){S.hist[k]={s:0,l0:S.listen||0,l:0,c:0};const ks=Object.keys(S.hist).sort();while(ks.length>130)delete S.hist[ks.shift()]}return S.hist[k]}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);addEventListener('keydown',()=>{lastAct=Date.now()},true);
 setInterval(()=>{if(!S||!S.name||isTN(S.name))return;if(document.visibilityState!=='visible'||Date.now()-lastAct>60000)return;const h=histToday();h.s+=15;h.l=Math.max(0,(S.listen||0)-h.l0)},15000);
 const _sync=sync;sync=function(ev){try{if(ev&&S&&S.name&&!isTN(S.name)){const h=histToday();h.c++;h.l=Math.max(0,(S.listen||0)-h.l0)}}catch(e){}return _sync(ev)};
@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.30';window.APPV=APPV;
+const APPV='2026.12.30-2';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`

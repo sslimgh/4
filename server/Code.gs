@@ -10,7 +10,7 @@ const GAME_FILE = '모모의영어마을_Lesson11-12.html';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { wvSum: wvSum, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
+  const M = { vacMine: vacMine, vacSum: vacSum, adminVac: adminVac, wvSum: wvSum, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
     adminDelete: adminDelete, adminResetAll: adminResetAll, adminPin: adminPin, adminTeachers: adminTeachers, adminGuard: adminGuard, adminRestore: adminRestore, adminReport: adminReport, adminExam: adminExam, adminExport: adminExport, adminImport: adminImport, getAssetPart: getAssetPart, getClasses: getClasses, teacherCheck: teacherCheck, adminClasses: adminClasses, getTexts: getTexts, adminTextSet: adminTextSet, getPosts: getPosts, postBoard: postBoard, likePost: likePost, adminPostDel: adminPostDel, adminBoardOpen: adminBoardOpen, adminStudent: adminStudent, adminWeek: adminWeek, hasPw: hasPw, pwCheck: pwCheck, getGifts: getGifts, adminGiftSend: adminGiftSend, adminGiftList: adminGiftList, setMyPw: setMyPw, adminPwList: adminPwList, adminPwSet: adminPwSet };
   if (!M[fn]) throw new Error('없는 기능이에요');
   CLS = clsKey_(cls);
@@ -695,7 +695,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026.12.30';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.30-2';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -1260,4 +1260,40 @@ function adminExam(t) {
   Object.keys(S).forEach(n => { const st = S[n]; if (!st || st.reset || st.broken || /^0번 /.test(n)) return; out.push({ name: n, ex: st.ex || {} }); });
   out.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko', { numeric: true }));
   return { ok: true, cls: CLS || classes_()[0], list: out };
+}
+
+/* ===== ⛄ 입구의 겨울방학 탭 =====
+ * 날마다 출석과 접속 시간(분)만 읽어서 보내요. 학생 기록은 읽기만 하고 바꾸지 않아요.
+ * 학생: vacMine(자기 것만), vacSum(3등까지 뽑을 때 쓰는 합계) · 선생님: adminVac(비밀번호가 맞을 때만 모두) */
+function vacRange_(a, b) { return /^\d{4}-\d{2}-\d{2}$/.test(String(a)) && /^\d{4}-\d{2}-\d{2}$/.test(String(b)) && a <= b && (new Date(b) - new Date(a)) / 864e5 <= 120; }
+function vacDays_(s, from, to) { const o = {}, H = s.hist || {}; Object.keys(H).forEach(k => { if (k >= from && k <= to) o[k] = Math.round((Number((H[k] || {}).s) || 0) / 60); }); return o; }
+function vacAll_(from, to) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)')), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 2 + ST_N)).getValues().forEach(r => {
+    const n = String(r[0] || '').replace(/^'/, ''); if (!/^\d+번 /.test(n) || /^0번 /.test(n) || /^\d+번 손님/.test(n)) return;
+    let s; try { s = JSON.parse(r.slice(2).map(x => String(x == null ? '' : x).replace(/^'/, '')).join('')); } catch (e) { return; }
+    if (s && !s.reset) out[n] = vacDays_(s, from, to);
+  });
+  return out;
+}
+function vacMine(name, from, to) {
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  name = clean_(name, 20).slice(0, 20); if (/^0번 /.test(name)) return { ok: true, days: {} };
+  let s = null; try { s = stateOf_(name); } catch (e) { s = null; }
+  return { ok: true, days: s && !s.reset ? vacDays_(s, from, to) : {} };
+}
+/* 순위용 합계: 날마다 몇 분인지는 빼고, 출석한 날과 모두 더한 시간만 (10분 동안 기억) */
+function vacSum(from, to) {
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  const ck = 'vacsum_' + (CLS || 'main') + '_' + from + '_' + to; let C = null;
+  try { C = CacheService.getScriptCache(); const c = C.get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const A = vacAll_(from, to), out = { ok: true, list: Object.keys(A).map(n => ({ name: n, d: Object.keys(A[n]), m: Object.keys(A[n]).reduce((t, k) => t + A[n][k], 0) })).filter(x => x.d.length) };
+  try { C.put(ck, JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
+function adminVac(t, from, to) {
+  if (!pinOk_(t)) return { ok: false };
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  return { ok: true, days: vacAll_(from, to), roster: getRoster() };
 }
