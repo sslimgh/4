@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.28-2';window.APPV=APPV;
+const APPV='2026.12.29';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -6935,7 +6935,7 @@ const _sm=showMap;showMap=function(first){_sm(first);const w=document.querySelec
   if(tAch)more.push(['\ud83c\udfaf','\uc5c5\uc801',()=>tAch.click(),'',bdOf(tAch)]);if(tRank)more.push(['\ud83c\udfc6','\ub7ad\ud0b9',()=>tRank.click()]);
   if(board)more.push(['\ud83d\udcac','\uac8c\uc2dc\ud310',()=>board.click()]);
   if(window.G&&G.showCredits)more.push(['\ud83d\udcdc','\ucd9c\ucc98',()=>G.showCredits()]);
-  more.push(['\ud83c\udfe0','\uc785\uad6c\ub85c',()=>{location.href='https://sslimgh.github.io/4/hub/'}]);
+  more.push(['\ud83c\udfe0','\uc785\uad6c\ub85c',()=>{(window.top||window).location.href='https://sslimgh.github.io/hub/'}]);
   if(tQuit)more.push(['\ud83d\udeaa','\ub05d\ub0b4\uae30',()=>tQuit.click(),'red']);
   const mbd=(+bdOf(tToday)||0)+(+bdOf(tAch)||0);
   nb.push(el('button',{class:'mtab',onclick:()=>moreSheet(more)},el('span',{class:'ic'},'\u2630'),el('span',{},'\ub354\ubcf4\uae30'),mbd?el('span',{class:'bd'},String(mbd)):''));
@@ -7337,7 +7337,14 @@ showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.quer
   card.append(el('button',{class:'startcred',onclick:()=>window.G&&G.showCredits&&G.showCredits()},'\ud83d\udcdc \ucd9c\ucc98 \ubcf4\uae30'),GAS?'':el('button',{class:'tbtn tset',onclick:teacherSet},'\u2699 \uc120\uc0dd\ub2d8 \uc124\uc815 (\ub7ad\ud0b9 \uc8fc\uc18c)'));
   m.append(W)};
 /* \uc790\ub3d9 \ub85c\uadf8\uc778 \uc8fc\uc18c(?u=)\ub85c \ub4e4\uc5b4\uc640\ub3c4 \ube44\ubc00\ubc88\ud638 \ud655\uc778 */
-boot=function(){const au=autoUser();let gq='';try{gq=new URLSearchParams(location.search).get('g')||''}catch(e){}if(gq&&!au){window.PW='';HASPW=false;window.FIRSTK=window.FIRSTK||'momo';login('\uc190\ub2d8 \ud0d0\ud5d8\uac00');return}if(au&&!isTN(au)){if(GAS&&!KL)loadKL();enter(au);return}showStart()};
+boot=function(){const au=autoUser();let gq='';try{gq=new URLSearchParams(location.search).get('g')||''}catch(e){}
+  const eggPick=(go)=>{if(window.FIRSTK){go();return}let has=false;try{has=!!(au&&localStorage.getItem(PKEY(au)))}catch(e){}if(has){go();return}
+    const m=$('#main');$('#top').style.display='none';m.innerHTML='';const EG=[['momo','\ubaa8\ubaa8'],['dog','\uac15\uc544\uc9c0'],['cat','\uace0\uc591\uc774']];
+    const BS='display:flex;align-items:center;gap:14px;width:100%;max-width:320px;margin:12px auto;padding:14px 20px;border-radius:20px;border:3px solid #5f3dc4;background:#fff;font:900 24px/1 sans-serif;color:#30247a;cursor:pointer;box-shadow:0 4px 0 #5f3dc4';
+    const w=el('div',{style:'padding:60px 16px;text-align:center'},el('div',{style:'font-size:26px;font-weight:900;margin-bottom:16px;color:#30247a'},'\ucc98\uc74c \ud568\uaed8\ud560 \uc54c\uc744 \uace8\ub77c\uc694'),...EG.map(([k,n])=>{const b=el('button',{style:BS},el('span',{style:'font-size:44px;'+(k==='momo'?'':`filter:${k==='dog'?'sepia(.6) saturate(2)':'hue-rotate(160deg) saturate(1.4)'}`)},'\ud83e\udd5a'),n+' \uc54c');b.onclick=()=>{SFX.click();window.FIRSTK=k;go()};return b}));
+    m.append(w)};
+  if(gq&&!au){window.PW='';HASPW=false;eggPick(()=>login('\uc190\ub2d8 \ud0d0\ud5d8\uac00'));return}
+  if(au&&!isTN(au)){if(GAS&&!KL)loadKL();eggPick(()=>enter(au));return}showStart()};
 
 /* ---------- \ucc98\uc74c \ub4e4\uc5b4\uc628 \uce5c\uad6c: \uc9e7\uc740 \uc774\uc57c\uae30 ---------- */
 const STORY=[['\ud83c\udfdd\ufe0f\u2728','<b>\ud5ec\ub85c \ubaa8\ubaa8 \uc544\uc77c\ub79c\ub4dc</b>\uc5d0 \uc628 \uac78 \ud658\uc601\ud574\uc694!<br>\uc12c\ub9c8\ub2e4 \uc601\uc5b4\ub85c \uc774\uc57c\uae30\ud558\ub294 \uce5c\uad6c\ub4e4\uc774 \uc0b4\uc544\uc694.'],['\ud83d\ude3c\ud83d\udcb0\ud83c\udfb6','\uadf8\ub7f0\ub370 \uac00\ub054 <b>\uc18c\ub9ac \ub3c4\ub451</b>\uc774 \ub098\ud0c0\ub098 \uc12c\uc758 \uc601\uc5b4 \uc18c\ub9ac\ub97c \uc790\ub8e8\uc5d0 \ub2f4\uc544 \ub2ec\uc544\ub098\uc694!'],['\ud83d\udc7e\u2694\ufe0f','\uc77c\uc8fc\uc77c\ub9c8\ub2e4 \ubc18 \uce5c\uad6c\ub4e4\uacfc \ud798\uc744 \ubaa8\uc544 <b>\uc18c\ub9ac \ub3c4\ub451 \ubcf4\uc2a4</b>\ub97c \ubb3c\ub9ac\uccd0\uc694.<br>\ubb38\uc81c\ub97c \ud558\ub098 \ub9de\ud790 \ub54c\ub9c8\ub2e4 \ud55c \ubc88 \uacf5\uaca9!'],['\ud83d\udc42\ud83d\udde3\ufe0f\u2b50','\uc798 \ub4e3\uace0, \ub530\ub77c \ub9d0\ud558\uace0, \ubb38\uc81c\ub97c \ud480\uba74 \uc18c\ub9ac\ub97c \ub418\ucc3e\uace0 \ub808\ubca8\uc774 \uc62c\ub77c\uc694.<br><b>\ubaa8\ubaa8\uc640 \ud568\uaed8 \ucd9c\ubc1c\ud574 \ubcfc\uae4c\uc694?</b>']];
@@ -8820,10 +8827,11 @@ window.TXB={board:board,reload:load};
 })();
 </script><script>
 /* 입구로 가는 버튼: 시작 화면(이름 고르는 화면)에서만 왼쪽 위에 보여요 */
-(function(){var b=document.createElement('a');b.id='hubBack';b.href='https://sslimgh.github.io/4/hub/';b.textContent='\uD83C\uDFE0 입구로';
-b.style.cssText='position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:9990;display:none;padding:9px 16px;border-radius:999px;background:#0f1b3d;color:#f4ecd8;border:2px solid #d9b45e;font:700 16px/1 sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.4)';
-document.body.appendChild(b);var K=/모험 시작|이 친구와 출발|체험 시작/;
-function chk(){var on=false,bs=document.querySelectorAll('button,.btn');for(var i=0;i<bs.length;i++){var x=bs[i];if(x.offsetParent!==null&&K.test(x.textContent||'')){on=true;break}}b.style.display=on?'block':'none'}
+(function(){if(window.top!==window)return;var b=document.createElement('a');b.id='hubBack';b.href='https://sslimgh.github.io/hub/';try{if(matchMedia('(display-mode: standalone)').matches)b.target='_blank'}catch(e){}
+var BIG='position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:9990;display:block;padding:9px 16px;border-radius:999px;background:#0f1b3d;color:#f4ecd8;border:2px solid #d9b45e;font:700 16px/1 sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.4)';
+var SM='position:fixed;left:8px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:9990;display:block;width:40px;height:40px;line-height:36px;text-align:center;border-radius:50%;background:#0f1b3d;color:#f4ecd8;border:2px solid #d9b45e;font-size:20px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.4);opacity:.92';
+b.style.cssText=SM;b.textContent='\uD83C\uDFE0';b.title='입구로';document.body.appendChild(b);var K=/모험 시작|이 친구와 출발|체험 시작/,mode='';
+function chk(){var on=false,bs=document.querySelectorAll('button,.btn');for(var i=0;i<bs.length;i++){var x=bs[i];if(x.offsetParent!==null&&K.test(x.textContent||'')){on=true;break}}var m=on?'big':'sm';if(m!==mode){mode=m;b.style.cssText=on?BIG:SM+';display:none';b.textContent='\uD83C\uDFE0 입구로'}}
 setInterval(chk,900);setTimeout(chk,300)})();
 </script>
 </body></html>
