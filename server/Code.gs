@@ -10,7 +10,7 @@ const GAME_FILE = '모모의영어마을_Lesson11-12.html';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { vacMine: vacMine, vacSum: vacSum, adminVac: adminVac, wvSum: wvSum, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
+  const M = { adminJoin: adminJoin, vacMine: vacMine, vacSum: vacSum, adminVac: adminVac, wvSum: wvSum, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig, getBoard: getBoard, adminData: adminData, adminSet: adminSet,
     adminDelete: adminDelete, adminResetAll: adminResetAll, adminPin: adminPin, adminTeachers: adminTeachers, adminGuard: adminGuard, adminRestore: adminRestore, adminReport: adminReport, adminExam: adminExam, adminExport: adminExport, adminImport: adminImport, getAssetPart: getAssetPart, getClasses: getClasses, teacherCheck: teacherCheck, adminClasses: adminClasses, getTexts: getTexts, adminTextSet: adminTextSet, getPosts: getPosts, postBoard: postBoard, likePost: likePost, adminPostDel: adminPostDel, adminBoardOpen: adminBoardOpen, adminStudent: adminStudent, adminWeek: adminWeek, hasPw: hasPw, pwCheck: pwCheck, getGifts: getGifts, adminGiftSend: adminGiftSend, adminGiftList: adminGiftList, setMyPw: setMyPw, adminPwList: adminPwList, adminPwSet: adminPwSet };
   if (!M[fn]) throw new Error('없는 기능이에요');
   CLS = clsKey_(cls);
@@ -358,6 +358,7 @@ function resetAllMenu() {
 }
 function loadState(name, pw) {
   if (!/^0번 /.test(String(name || '')) && !pwOk_(clean_(name, 20), pw)) return JSON.stringify({ pw: pw ? 'wrong' : 'need' });
+  joinMerge_(clean_(name, 20));  // 예전에 다른 이름으로 쓰던 기록이 있으면 먼저 합쳐요
   return loadStateRaw_(name);
 }
 function loadStateRaw_(name) {
@@ -443,7 +444,7 @@ function saveProgress(p) {
   if (!p || !p.name || /^0번 /.test(String(p.name))) return false;
   const r = saveProgress_(p, false); if (r !== 'lock') return r;
   const lock = LockService.getScriptLock(); lock.waitLock(25000);  // 처음 저장하는 학생만 줄을 새로 만들 때 잠가요
-  try { return saveProgress_(p, true); } finally { lock.releaseLock(); }
+  try { return saveProgress_(p, true); } finally { try { SpreadsheetApp.flush(); } catch (e) {} lock.releaseLock(); }  // 다 적은 다음에 풀어야 같은 이름 줄이 두 개 생기지 않아요
 }
 function hasRow_(t, name) { const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_(t)); if (!sh || sh.getLastRow() < 2) return false; const v = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === name) return true; return false; }
 function saveProgress_(p, locked) {
@@ -541,7 +542,80 @@ function getGifts(name, pw) {
     return { ok: true, list: out.slice(-100), rc: 1 };
   } finally { lock.releaseLock(); }
 }
-function hasPw(name) { let req = false; try { req = !!getConfig().pwReq; } catch (e) {} return { has: !!pwOf_(name), req: req }; }
+/* to: 예전 이름으로 들어왔을 때 바른 이름, known: 전에 들어온 적이 있는 이름인지, ask: 처음 보는 이름이면 물어볼지 */
+function hasPw(name) {
+  let req = false, ask = true; try { const c = getConfig(); req = !!c.pwReq; ask = c.nameAsk !== false; } catch (e) {}
+  const nm = clean_(name, 20), to = aliasOf_(nm); let known = true;
+  if (to === nm) try { known = hasRow_('저장(건드리지 마세요)', nm) || hasRow_('진도표', nm) || getRoster().indexOf(nm) >= 0; } catch (e) {}
+  return { has: !!pwOf_(to), req: req, to: to === nm ? '' : to, known: known, ask: ask };
+}
+
+/* ===== 🔗 이름 잇기 =====
+ * 같은 학생의 기록이 다른 이름(오타 등)으로 갈라졌을 때 「이름 잇기」 탭에 예전 이름과 바른 이름을 적으면
+ * 바른 이름으로 들어올 때 두 기록을 합쳐요. 별·카드·코인은 큰 쪽으로 남고, 예전 이름의 기록도 지우지 않아요. */
+const JN_TAB = '이름 잇기', JN_HEAD = ['예전 이름', '바른 이름', '합친 때', '처리'];
+function joinsRaw_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_(JN_TAB)); if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().map((r, i) => ({ row: i + 2, from: String(r[0] || '').trim(), to: String(r[1] || '').trim(), at: r[2] instanceof Date ? r[2].getTime() : 0 })).filter(j => j.from && j.to && j.from !== j.to);
+}
+function joins_() {
+  const ck = 'joins_' + (CLS || 'main'); let C = null;
+  try { C = CacheService.getScriptCache(); const c = C.get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const L = joinsRaw_(); try { C.put(ck, JSON.stringify(L), 60); } catch (e) {} return L;
+}
+function joinsDrop_() { try { CacheService.getScriptCache().remove('joins_' + (CLS || 'main')); } catch (e) {} }
+function aliasOf_(name) { try { const L = joins_(); for (let k = 0; k < 3; k++) { const j = L.filter(x => x.from === name)[0]; if (!j) break; name = j.to; } } catch (e) {} return name; }
+function aliasSet_() { const o = {}; try { joins_().forEach(j => { o[j.from] = 1; }); } catch (e) {} return o; }
+/* 순위표·선생님 화면: 예전 이름 줄은 빼고, 같은 이름 줄이 여러 개면 별이 많은 줄 하나만 */
+function oneRow_(rows) {
+  const al = aliasSet_(), at = {}, out = [];
+  rows.forEach(r => { const n = String(r[0] || ''); if (!n || al[n]) return; if (at[n] == null) { at[n] = out.length; out.push(r); } else if ((Number(r[2]) || 0) > (Number(out[at[n]][2]) || 0)) out[at[n]] = r; });
+  return out;
+}
+function savedAt_(name) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)')); if (!sh || sh.getLastRow() < 2) return 0;
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === name) return v[i][1] instanceof Date ? v[i][1].getTime() : 1;
+  return 0;
+}
+function joinMerge_(to) {
+  const need = j => { if (j.to !== to) return false; const s = savedAt_(j.from); return s > 0 && s > j.at; };  // 아직 안 합쳤거나, 합친 뒤에 예전 이름으로 더 한 것이 있을 때
+  try { if (!joins_().some(need)) return 0; } catch (e) { return 0; }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000); let n = 0;
+  try {
+    joinsRaw_().filter(need).forEach(j => {
+      const old = stateOf_(j.from), cur = stateOf_(to), sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_(JN_TAB));
+      if (!old || old.reset) return;
+      if (cur && cur.reset) return;  // 선생님이 지운 학생은 되살리지 않아요
+      if (!cur && loadStateRaw_(to)) return;  // 기록을 읽지 못하면 건드리지 않아요
+      let m = old;
+      if (cur) {  // 많이 한 기록을 기준으로 합쳐요 (고른 캐릭터·단원 등)
+        const a = MOMO_MERGE.stat(old), b = MOMO_MERGE.stat(cur), oldMain = a.stars >= b.stars, t = Date.now();
+        old.ts = oldMain ? t : t - 1000; cur.ts = oldMain ? t - 1000 : t; m = MOMO_MERGE.merge(old, cur);
+      }
+      m.name = to; m.ts = Date.now();
+      const ms = MOMO_MERGE.stat(m), st = JSON.stringify(m);
+      saveState_(to, st); backup_(to, st, ms); sumRow_(to, ms);
+      sh.getRange(j.row, 3, 1, 2).setValues([[new Date(), '별 ' + ms.stars + ', 카드 ' + ms.cards + '장으로 합침']]);
+      guardLog_(to, '이름 잇기', '-', '-', j.from + ' 기록과 합쳐 저장'); n++;
+    });
+    SpreadsheetApp.flush();
+  } finally { joinsDrop_(); lock.releaseLock(); }
+  return n;
+}
+/* 선생님 화면에서 잇기 */
+function adminJoin(t, from, to) {
+  if (!pinOk_(t)) return { ok: false };
+  if (from || to) {
+    from = clean_(from, 20).trim(); to = clean_(to, 20).trim(); const ok = x => /^\d{1,2}번 \S/.test(x) && !/^0번 /.test(x);
+    if (!ok(from) || !ok(to) || from === to) return { ok: false, why: 'form' };
+    if (!savedAt_(from)) return { ok: false, why: 'none' };
+    const L = joinsRaw_(); if (L.some(j => j.from === to || (j.from === from && j.to !== to))) return { ok: false, why: 'loop' };
+    if (!L.some(j => j.from === from)) sheet_(JN_TAB, JN_HEAD).appendRow([from, to, '', '']);
+    joinsDrop_(); joinMerge_(to);
+  }
+  return { ok: true, list: joinsRaw_().map(j => ({ from: j.from, to: j.to, at: j.at ? fmtD_(new Date(j.at), 'M/d HH:mm') : '' })) };
+}
 function pwCheck(name, pw) { return { ok: pwOk_(name, pw) }; }
 function setMyPw(name, oldPw, newPw) {
   if (!name || /^0번 /.test(String(name))) return { ok: false, why: 'teacher' };
@@ -573,7 +647,7 @@ function getBoard() {
   const n = Math.max(HEAD.length, sh.getLastColumn());
   const v = sh.getRange(2, 1, last - 1, n).getValues();
   const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
-  return v.filter(r => r[0]).map(r => {
+  return oneRow_(v).map(r => {
     const d = r[1] instanceof Date ? Utilities.formatDate(r[1], 'Asia/Seoul', 'yyyy-MM-dd') : '';
     return { name: String(r[0]), stars: Number(r[2]) || 0, done: parseInt(r[3], 10) || 0, listen: Number(r[10]) || 0, min: Number(r[12]) || 0,
       days: Number(r[16]) || 0, today: d === today ? (Number(r[17]) || 0) : 0, ta: Number(r[18]) || 0, lv: String(r[19] || ''), pet: String(r[26] || ''), tower: Number(r[43]) || 0, bwk: Number(r[44]) || 0, bdmg: Number(r[45]) || 0 };
@@ -693,9 +767,12 @@ function cfgSheet_() {
   if (sh.getLastRow() < 60) {  // 소리 (게임 안 선생님 화면 → ⚙ 설정에서 바꿔요)
     sh.getRange(59, 1, 2, 3).setValues([['효과음', '켜기', '「끄기」로 바꾸면 딩동댕 같은 효과음만 꺼져요. 영어 말소리는 그대로 나와요.'], ['학생이 소리 끄기', '켜기', '「끄기」로 바꾸면 학생이 말소리를 완전히 끌 수 없어요.']]);
   }
+  if (sh.getLastRow() < 61) {
+    sh.getRange(61, 1, 1, 3).setValues([['처음 보는 이름 확인', '켜기', '기록이 없는 이름으로 들어오면 글자가 맞는지 한 번 물어봐요. 「끄기」로 바꾸면 묻지 않아요.']]);
+  }
   return sh;
 }
-const APPV = '2026.12.30-2';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
+const APPV = '2026.12.31';  // 게임 화면의 버전과 같아야 해요. 다르면 ⚙ 설정에 빨간 글씨로 알려 줘요
 function getConfig() {
   const ck = 'cfg_' + (CLS || 'main'); try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
   const o = getConfigRaw_(); try { CacheService.getScriptCache().put(ck, JSON.stringify(o), 30); } catch (e) {} return o;
@@ -703,7 +780,7 @@ function getConfig() {
 function cfgDrop_() { try { CacheService.getScriptCache().remove('cfg_' + (CLS || 'main')); } catch (e) {} }
 function getConfigRaw_() {
   const sh = cfgSheet_();
-  const v = sh.getRange(2, 2, 59, 1).getValues();
+  const v = sh.getRange(2, 2, 60, 1).getValues();
   const dt = x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x || '').trim();
   const op = x => Math.max(1, Math.min(6, parseInt(x, 10) || 6)), on = x => !/끄|아니|off|no|x/i.test(String(x)), num = (x, d, lo, hi) => { const n = parseInt(x, 10); return isNaN(n) ? d : Math.max(lo, Math.min(hi, n)); };
   return { appv: APPV, open: op(v[0][0]), open12: op(v[4][0]), open9: op(v[5][0]), open10: op(v[6][0]), rank: !/아니|no|x/i.test(String(v[1][0])), goal: Number(v[2][0]) || 3000,
@@ -716,7 +793,7 @@ function getConfigRaw_() {
     gmOn: on(v[35][0]), gmP: num(v[36][0], 5, 0, 100), gmCoin: num(v[37][0], 30, 0, 1000), gmMax: num(v[38][0], 3, 0, 20), petVac: on(v[39][0]),
     clinicN: num(v[40][0], 4, 2, 4), petMax: num(v[41][0], 1200, 100, 20000), petXpDay: num(v[42][0], 40, 1, 1000), evoCoin: num(v[43][0], 20, 0, 1000),
     monOn: on(v[44][0]), monMax: num(v[45][0], 5, 1, 50), monRare: num(v[46][0], 10, 0, 100), rcOn: on(v[47][0]), rcN: num(v[48][0], 10, 5, 20),
-    wvOn: on(v[49][0]), wvQ: num(v[50][0], 5, 1, 15), wvSay: num(v[51][0], 3, 1, 10), wvCoin: num(v[52][0], 20, 0, 200), wvGoal: num(v[53][0], 1000, 50, 20000), wvCls: num(v[54][0], 100, 0, 1000), wvGift: String(v[55][0] || '').trim() || '5,12,20,30', revAny: on(v[56][0]), sfxOn: on(v[57][0]), sndOff: on(v[58][0]) };
+    wvOn: on(v[49][0]), wvQ: num(v[50][0], 5, 1, 15), wvSay: num(v[51][0], 3, 1, 10), wvCoin: num(v[52][0], 20, 0, 200), wvGoal: num(v[53][0], 1000, 50, 20000), wvCls: num(v[54][0], 100, 0, 1000), wvGift: String(v[55][0] || '').trim() || '5,12,20,30', revAny: on(v[56][0]), sfxOn: on(v[57][0]), sndOff: on(v[58][0]), nameAsk: on(v[59][0]) };
 }
 /* 선생님 확인: 게임은 「이름|비밀번호」를 보내요. 이름은 그 반 담임 선생님 이름(설정 탭 19번째 줄)과 같아야 해요.
  * 첫 줄 반(4학년 2반) 담임은 자기 비밀번호로 모든 반을 볼 수 있고, 다른 반 담임은 자기 반만 볼 수 있어요. */
@@ -734,7 +811,7 @@ function adminData(pin) {
   const n = Math.max(HEAD.length, sh.getLastColumn());
   const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, n).getValues() : [];
   const fmt = d => d instanceof Date ? Utilities.formatDate(d, 'Asia/Seoul', 'M/d HH:mm') : String(d || '');
-  const students = rows.filter(r => r[0]).map(r => ({ name: String(r[0]), last: fmt(r[1]), stars: Number(r[2]) || 0, done: String(r[3] || ''),
+  const students = oneRow_(rows).map(r => ({ name: String(r[0]), last: fmt(r[1]), stars: Number(r[2]) || 0, done: String(r[3] || ''),
     places: r.slice(4, 10).map(String), places12: r.slice(20, 26).map(String), listen: Number(r[10]) || 0, rec: Number(r[11]) || 0, min: Number(r[12]) || 0, visits: Number(r[13]) || 0,
     coin: Number(r[14]) || 0, cards: String(r[15] || ''), days: Number(r[16]) || 0, ta: Number(r[18]) || 0, lv: String(r[19] || ''), pet: String(r[26] || ''), basic: String(r[27] || ''), places9: r.slice(28, 34).map(String), places10: r.slice(34, 40).map(String), places6: r.slice(40, 43).map(String), places7: r.slice(46, 52).map(String), places8: r.slice(52, 58).map(String), places4: r.slice(58, 61).map(String), places5: r.slice(61, 64).map(String) }));
   return { ok: true, students: students, problems: analyzeData_().slice(0, 40), cfg: getConfig(), roster: getRoster() };
@@ -793,10 +870,10 @@ function adminWeek(pin) {
 function wvSum() {
   const k = getConfig().vacFrom, ck = 'wv_' + (CLS || 'main') + '_' + k, cache = CacheService.getScriptCache();
   try { const c = cache.get(ck); if (c) return JSON.parse(c); } catch (e) {}
-  const out = { k: k, sum: 0, me: {} };
+  const out = { k: k, sum: 0, me: {} }, al = aliasSet_();
   const st = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)'));
   if (st && st.getLastRow() > 1) st.getRange(2, 1, st.getLastRow() - 1, st.getLastColumn()).getValues().forEach(r => {
-    const name = String(r[0] || '').replace(/^'/, ''); if (!name || /^0번 /.test(name)) return;
+    const name = String(r[0] || '').replace(/^'/, ''); if (!name || /^0번 /.test(name) || al[name]) return;
     let S; try { S = JSON.parse(r.slice(2).map(x => String(x || '')).join('')); } catch (e) { return; }
     if (!S || S.reset || !S.wv || S.wv.k !== k) return; const n = Math.max(0, Math.min(10000, parseInt(S.wv.n, 10) || 0));
     out.sum += n; out.me[name] = n; });
@@ -822,7 +899,7 @@ function adminSet(pin, c) {
   B('abc', 26); B('shop', 27); B('gachaOn', 28); N('gacha', 29, 1, 99999); N('shopPct', 30, 10, 1000); N('exCoin', 31, 0, 1000); N('vacCoin', 32, 0, 1000); N('vacBonus', 33, 0, 1000); B('wordPick', 34); B('wordWrong', 35);
   B('gmOn', 37); N('gmP', 38, 0, 100); N('gmCoin', 39, 0, 1000); N('gmMax', 40, 0, 20); B('petVac', 41); N('clinicN', 42, 2, 4); N('petMax', 43, 100, 20000); N('petXpDay', 44, 1, 1000); N('evoCoin', 45, 0, 1000);
   B('monOn', 46); N('monMax', 47, 1, 50); N('monRare', 48, 0, 100); B('rcOn', 49); N('rcN', 50, 5, 20);
-  B('wvOn', 51); N('wvQ', 52, 1, 15); N('wvSay', 53, 1, 10); N('wvCoin', 54, 0, 200); N('wvGoal', 55, 50, 20000); N('wvCls', 56, 0, 1000); B('revAny', 58); B('sfxOn', 59); B('sndOff', 60);
+  B('wvOn', 51); N('wvQ', 52, 1, 15); N('wvSay', 53, 1, 10); N('wvCoin', 54, 0, 200); N('wvGoal', 55, 50, 20000); N('wvCls', 56, 0, 1000); B('revAny', 58); B('sfxOn', 59); B('sndOff', 60); B('nameAsk', 61);
   if (c && typeof c.wvGift === 'string' && /^\d+(,\d+){3}$/.test(c.wvGift)) sh.getRange(57, 2).setNumberFormat('@').setValue(c.wvGift);
   if (c && Array.isArray(c.wordUnits)) sh.getRange(36, 2).setNumberFormat('@').setValue(c.wordUnits.map(Number).filter(n => [4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n) >= 0).join(','));
   cfgDrop_();
@@ -1268,10 +1345,10 @@ function adminExam(t) {
 function vacRange_(a, b) { return /^\d{4}-\d{2}-\d{2}$/.test(String(a)) && /^\d{4}-\d{2}-\d{2}$/.test(String(b)) && a <= b && (new Date(b) - new Date(a)) / 864e5 <= 120; }
 function vacDays_(s, from, to) { const o = {}, H = s.hist || {}; Object.keys(H).forEach(k => { if (k >= from && k <= to) o[k] = Math.round((Number((H[k] || {}).s) || 0) / 60); }); return o; }
 function vacAll_(from, to) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)')), out = {};
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)')), out = {}, al = aliasSet_();
   if (!sh || sh.getLastRow() < 2) return out;
   sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 2 + ST_N)).getValues().forEach(r => {
-    const n = String(r[0] || '').replace(/^'/, ''); if (!/^\d+번 /.test(n) || /^0번 /.test(n) || /^\d+번 손님/.test(n)) return;
+    const n = String(r[0] || '').replace(/^'/, ''); if (!/^\d+번 /.test(n) || /^0번 /.test(n) || /^\d+번 손님/.test(n) || al[n]) return;
     let s; try { s = JSON.parse(r.slice(2).map(x => String(x == null ? '' : x).replace(/^'/, '')).join('')); } catch (e) { return; }
     if (s && !s.reset) out[n] = vacDays_(s, from, to);
   });

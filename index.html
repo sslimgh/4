@@ -6806,7 +6806,7 @@ Object.assign(window.G||{},{showCredits});
 
 /* ===================== \ud83e\udded \ud654\uba74 \ubc30\uce58 \uc815\ub9ac: \ub2e8\uc6d0 \ud0ed \u00b7 \uacb9\uce68 \uc5c6\ub294 \uc9c0\ub3c4 \u00b7 \uc544\ub798 \uba54\ub274 ===================== */
 (function(){
-const APPV='2026.12.30-2';window.APPV=APPV;
+const APPV='2026.12.31';window.APPV=APPV;
 const U=window.UNITS_UI;if(!U)return;
 const LCOL={7:'#12b886',8:'#fab005',9:'#f76707',10:'#d6336c',11:'#1c7ed6',12:'#2f9e44',4:'#7950f2',5:'#7950f2',6:'#7950f2'};
 const css=`
@@ -7216,10 +7216,21 @@ function pad(title,sub,check){return new Promise(res=>{const o=el('div',{class:'
   const kd=e=>{if(!document.body.contains(o)){removeEventListener('keydown',kd);return}if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('\u232b')};addEventListener('keydown',kd);document.body.append(o)})}
 
 /* \ub4e4\uc5b4\uac00\uae30: \uc120\uc0dd\ub2d8 \ud655\uc778 \u2192 \ube44\ubc00\ubc88\ud638 \ud655\uc778 \u2192 \uae30\ub85d \ubd88\ub7ec\uc624\uae30 */
+/* 이름 확인: 입구에서 이미 확인한 이름은 다시 묻지 않아요. 예전 이름(오타 등)으로 들어오면 바른 이름으로 바꿔요 */
+let SURE='';
+function hubMe(){try{return JSON.parse(localStorage.getItem('hubUser')||'null')}catch(e){return null}}
+function hubName(from,to){const u=hubMe();if(!u||u.name!==from)return;try{if(to){u.name=to;localStorage.setItem('hubUser',JSON.stringify(u))}else localStorage.removeItem('hubUser')}catch(e){}}
+function nameSure(nm){const u=hubMe();return SURE===nm||!!(u&&u.ok&&u.name===nm)}
+function nameCarry(from,to){hubName(from,to);try{const a=JSON.parse(localStorage.getItem(PKEY(from))||'null');if(!a||a.reset)return;const b=JSON.parse(localStorage.getItem(PKEY(to))||'null');const m=b?MOMO_MERGE.merge(a,b):a;m.name=to;m.ts=(b&&b.ts)||0;localStorage.setItem(PKEY(to),JSON.stringify(m))}catch(e){}}
+
 async function enter(nm){window.ENTERING=1;if(isTN(nm)){if(GAS&&!TPIN){teacherPin(nm);return}window.PW='';login(nm);return}
   if(!GAS){window.PW='';HASPW=false;login(nm);return}
   const wait=el('div',{class:'overlay'},el('div',{class:'modal'},el('div',{style:'font-size:40px'},'\ud83d\udd0d'),el('h2',{},'\ud655\uc778\ud558\uace0 \uc788\uc5b4\uc694\u2026')));document.body.append(wait);
-  const h=await call('hasPw',nm);wait.remove();HASPW=!!(h&&h.has);
+  const h=await call('hasPw',nm);wait.remove();
+  if(h&&h.to&&h.to!==nm){nameCarry(nm,h.to);nm=h.to;toast('이름을 '+nm+'(으)로 바로잡았어요',2500)}
+  else if(h&&h.ask&&h.known===false&&!nameSure(nm)){SFX.pop();const y=await modal(`<div style="font-size:54px">🔎</div><h2>처음 들어오는 이름이에요</h2><p style="font-size:26px;font-weight:900;margin:6px 0">${nm.replace(/[&<>"]/g,'')}</p><p style="font-size:18px">번호와 이름 글자가 맞나요?<br>글자가 하나라도 다르면 예전 기록이 안 보여요.</p>`,[['다시 쓰기','gray',0],['맞아요','',1]]);
+    if(!y){window.ENTERING=0;window.KLPEND=0;hubName(nm,'');showStart();return}SURE=nm}
+  HASPW=!!(h&&h.has);
   if(!h){window.PW='';login(nm);return}  // \uc11c\ubc84 \ud655\uc778\uc774 \uc548 \ub418\uba74 \uc77c\ub2e8 \ub4e4\uc5b4\uac00\uc694 (\uc800\uc7a5\uc740 \uae30\ub85d \uc9c0\ud0b4\uc774\uac00 \uc9c0\ucf1c\uc694)
   if(!HASPW&&h.req){  // \ud83d\udd12 \uc120\uc0dd\ub2d8\uc774 \u300c\ud544\uc218\u300d\ub85c \uc815\ud588\uc744 \ub54c\ub9cc \uba3c\uc800 \ub9cc\ub4e4\uc5b4\uc694 (\u2699 \uc124\uc815)
     const a=await pad('\ube44\ubc00\ubc88\ud638 \ub9cc\ub4e4\uae30','\ub0b4 \uae30\ub85d\uc744 \uc9c0\ud0a4\ub294 \uc22b\uc790 4\uc790\ub9ac\ub97c \uc815\ud574\uc11c \ub20c\ub7ec\uc694. \ub2e4\uc74c\ubd80\ud130 \ub4e4\uc5b4\uc62c \ub54c \ud544\uc694\ud574\uc694!');
@@ -7339,6 +7350,7 @@ showStart=function(){RUNID++;TPIN='';window.TMAIN=false;Snd.stop();document.quer
 /* \uc790\ub3d9 \ub85c\uadf8\uc778 \uc8fc\uc18c(?u=)\ub85c \ub4e4\uc5b4\uc640\ub3c4 \ube44\ubc00\ubc88\ud638 \ud655\uc778 */
 boot=function(){const au=autoUser();let gq='';try{gq=new URLSearchParams(location.search).get('g')||''}catch(e){}
   const eggPick=(go)=>{if(window.FIRSTK){go();return}let has=false;try{has=!!(au&&localStorage.getItem(PKEY(au)))}catch(e){}if(has){go();return}
+    if(au&&GAS&&!eggPick.q){eggPick.q=1;$('#top').style.display='none';$('#main').innerHTML='<div style="padding:80px 20px;text-align:center;font-size:24px;font-weight:800">🔎 내 기록을 찾고 있어요…</div>';call('hasPw',au).then(h=>{if(!h||h.to||h.known!==false)go();else eggPick(go)});return}
     const m=$('#main');$('#top').style.display='none';m.innerHTML='';const EG=[['momo','\ubaa8\ubaa8'],['dog','\uac15\uc544\uc9c0'],['cat','\uace0\uc591\uc774']];
     const BS='display:flex;align-items:center;gap:14px;width:100%;max-width:320px;margin:12px auto;padding:14px 20px;border-radius:20px;border:3px solid #5f3dc4;background:#fff;font:900 24px/1 sans-serif;color:#30247a;cursor:pointer;box-shadow:0 4px 0 #5f3dc4';
     const w=el('div',{style:'padding:60px 16px;text-align:center'},el('div',{style:'font-size:26px;font-weight:900;margin-bottom:16px;color:#30247a'},'\ucc98\uc74c \ud568\uaed8\ud560 \uc54c\uc744 \uace8\ub77c\uc694'),...EG.map(([k,n])=>{const b=el('button',{style:BS},el('span',{style:'font-size:44px;'+(k==='momo'?'':`filter:${k==='dog'?'sepia(.6) saturate(2)':'hue-rotate(160deg) saturate(1.4)'}`)},'\ud83e\udd5a'),n+' \uc54c');b.onclick=()=>{SFX.click();window.FIRSTK=k;go()};return b}));
@@ -7991,6 +8003,19 @@ Object.assign(window.G||{},{showMap,showPlay,showRain,showPuzzle,guestVisit});
       const L=el('table',{class:'ttab',style:'width:100%;font-size:14px'});L.append(el('tr',{},...['\ub54c','\ubc88\ud638\u00b7\uc774\ub984','\ubb34\uc5c7','\uc11c\ubc84 \uae30\ub85d','\ub4e4\uc5b4\uc628 \uae30\ub85d','\ucc98\ub9ac'].map(h=>el('th',{},h))));
       r.log.forEach(g=>L.append(el('tr',{},...g.map(v=>el('td',{style:'white-space:normal'},v)))));area.append(el('div',{style:'overflow-x:auto'},L),el('div',{style:'font-size:13px;color:#6b7a90;margin-top:4px'},'\uc608\uc804 \uae30\uae30\ub098 \uc624\ub798 \ucf1c \ub454 \ud654\uba74\uc5d0\uc11c \uc608\uc804 \uae30\ub85d\uc774 \ub4e4\uc5b4\uc624\uba74 \uc5ec\uae30\uc5d0 \ub0a8\uc544\uc694. \uae30\ub85d\uc740 \uc904\uc9c0 \uc54a\uace0 \ud070 \ucabd\uc73c\ub85c \ud569\uccd0\uc838\uc694.'))}};
   run()}})();
+
+/* ---------- 🔗 갈라진 기록 잇기 · 처음 보는 이름 확인 (선생님 화면 → 기록 지킴이 / 설정) ---------- */
+(()=>{const _dJ=drawT;drawT=function(s,my){_dJ(s,my);const box=s.querySelector('.card');if(!box||!TPIN)return;
+  if(TTAB==='set'&&typeof TDATA!=='undefined'&&TDATA&&TDATA.cfg){const on=TDATA.cfg.nameAsk!==false,set=async v=>{const r=await tCall('adminSet',TPIN,{nameAsk:v});if(r&&r.ok){TDATA.cfg=r.cfg;CFG=r.cfg;SFX.win();toast('저장했어요');drawT(s,my)}else toast('저장하지 못했어요. 다시 눌러 주세요')};
+    box.append(el('div',{class:'achi nameask',style:'display:block;border-color:#74c0fc;background:#e7f5ff;margin-top:14px'},el('div',{class:'trow'},el('div',{class:'tl'},'🔎 처음 보는 이름 확인'),el('button',{class:'tab'+(on?' on':''),style:'font-size:16px',onclick:()=>set(true)},'켜기'),el('button',{class:'tab'+(on?'':' on'),style:'font-size:16px',onclick:()=>set(false)},'끄기')),el('small',{style:'display:block;margin-top:2px'},'기록이 없는 이름으로 들어오면 글자가 맞는지 한 번 물어봐요.')))}
+  if(TTAB!=='guard')return;
+  const a=el('input',{style:'display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;font:700 17px sans-serif;border:2px solid #a5d8ff;border-radius:12px',placeholder:'예전 이름 (예: 3번 홍길둥)',maxlength:20,'aria-label':'예전 이름'}),b=el('input',{style:'display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;font:700 17px sans-serif;border:2px solid #a5d8ff;border-radius:12px',placeholder:'바른 이름 (예: 3번 홍길동)',maxlength:20,'aria-label':'바른 이름'}),msg=el('div',{style:'font-size:15px;margin-top:6px'}),list=el('div',{style:'font-size:14px;margin-top:6px'});
+  const draw=r=>{list.innerHTML='';if(r&&r.ok&&r.list)r.list.forEach(x=>list.append(el('div',{},`${x.from} → ${x.to} ${x.at?'(합침 '+x.at+')':'(들어오면 합쳐요)'}`)))};
+  const W={form:'「3번 홍길동」처럼 번호와 이름을 써 주세요.',none:'그 예전 이름으로 된 기록이 없어요.',loop:'이미 이어 둔 이름이에요.'};
+  box.append(el('div',{class:'achi joinbox',style:'display:block;border-color:#74c0fc;margin-top:16px'},el('div',{style:'font-weight:900;font-size:18px'},'🔗 갈라진 기록 잇기'),el('div',{style:'font-size:14px;color:#495057;margin:4px 0 8px'},'이름을 다르게 써서 기록이 둘로 갈라졌을 때 하나로 합쳐요. 별·카드·코인은 큰 쪽으로 남아요.'),a,b,
+    el('button',{class:'big blue',style:'margin-top:8px',onclick:async()=>{const f=normName(a.value),t=normName(b.value);if(!f||!t){msg.textContent=W.form;return}
+      if(!await modal(`<h2>🔗 기록을 합칠까요?</h2><p style="font-size:18px">${f.replace(/[&<>]/g,'')} → <b>${t.replace(/[&<>]/g,'')}</b></p>`,[['취소','gray',0],['합치기','',1]]))return;msg.textContent='합치고 있어요…';const r=await tCall('adminJoin',TPIN,f,t);msg.textContent=r&&r.ok?'합쳤어요.':(r&&W[r.why])||'합치지 못했어요. 다시 눌러 주세요.';draw(r)}},'합치기'),msg,list));
+  tCall('adminJoin',TPIN).then(draw)}})();
 
 /* ===== \ud83d\udcca \uc8fc\uac04 \ub9ac\ud3ec\ud2b8 \u00b7 \ud83d\udcbe \uae30\ub85d \ud30c\uc77c \u00b7 \u26c4 \uaca8\uc6b8\ubc29\ud559 \ubcf5\uc2b5 ===== */
 (function(){
